@@ -1,0 +1,64 @@
+// English titles use the publication records. Links to arXiv provide free full text.
+export const papers = [
+  {
+    id:'semanticflow', name:'SemanticFlow', venue:'IROS 2026', year:'2026',
+    title:'A Self-Supervised Framework for Joint Scene Flow Prediction and Instance Segmentation in Dynamic Environments',
+    location:'IEEE/RSJ IROS 2026 · 10384–10391',
+    role:['第一作者','First author'],
+    question:['哪些点属于同一辆车？','Which points move together?'],
+    summary:['一辆车上的激光雷达点大多一起运动。我们用这种刚性约束学习物体边界，再用边界修正每个点的位移，让模型从无标注的点云中同时学会场景流估计和实例分割。',
+      'Points on the same car tend to move together. We use this constraint to learn object boundaries, then use those boundaries to refine each point’s motion. Both tasks learn from unlabeled scans.'],
+    image:'semanticflow.png',figure:2,
+    caption:['从两帧点云到场景流和实例掩码','From paired scans to flow and instance masks'],
+    ref:'2503.14837',version:1, doi:'10.1109/IROS61738.2026.11776641',
+    repo:'YQChen8/SemanticFlow'
+  },
+  {
+    id:'meshbind',name:'MeshBind',venue:'arXiv 2026',year:'2026',
+    title:'Point-to-Mesh Binding for Non-Rigid Scene Flow Automatic Annotation',
+    location:'arXiv · 2610.12895 · 2026',
+    role:['第一作者 · 预印本','First author · Preprint'],
+    question:['行人摆动的手臂去了哪里？','Where does a swinging arm go?'],
+    summary:['一个刚体框很难描述行走时方向不同的手和脚。我们把激光雷达点绑定到人体网格的三角面上，利用相邻帧的网格形变恢复每个点的位移。',
+      'A single box misses how hands and feet swing in different directions. MeshBind attaches each LiDAR return to a triangle on a body mesh and follows that triangle as the person moves.'],
+    image:'meshbind-pipeline.jpg',figure:2,
+    caption:['点与人体网格的绑定和跨帧恢复','Binding LiDAR points to a moving mesh'],
+    ref:'2610.12895',version:1, repo:'YQChen8/MeshBind'
+  },
+  {
+    id:'ssf-pan',name:'SSF-PAN',venue:'IEEE RA-L 2025',year:'2025',
+    title:'Semantic Scene Flow-Based Perception for Autonomous Navigation in Traffic Scenarios',
+    location:'IEEE RA-L · 10(11) · 12173–12180 · 2025',
+    role:['第一作者','First author'],
+    question:['车辆怎样在车流中定位？','How does a car localize in traffic?'],
+    summary:['自车和周围车辆都在运动。我们交替修正场景流和运动分割，用静态点估计自车位姿，把动态障碍物交给规划器，并在 CARLA 中测试导航。',
+      'The sensor moves along with the car. We refine scene flow and motion segmentation together, use static points for odometry and pass moving obstacles to the planner in CARLA.'],
+    image:'ssf-pan.png',figure:2,
+    caption:['静态点用于定位，动态点用于避障','Two paths from perception to navigation'],
+    ref:'2501.16754',version:1,doi:'10.1109/LRA.2025.3619749',
+    repo:'YQChen8/SSF-PAN'
+  },
+  {
+    id:'bitrack',name:'BiTrack',venue:'ICRA 2025',year:'2025',
+    title:'Bidirectional Offline 3D Multi-Object Tracking Using Camera-LiDAR Data',
+    location:'IEEE ICRA 2025 · 3247–3253',
+    role:['共同第一作者','Co-first author'],
+    question:['遮挡前后还是同一辆车吗？','Is it the same car after occlusion?'],
+    summary:['在离线跟踪中，后面的画面也能提供线索。我们融合相机与激光雷达的检测结果，沿时间正反两个方向跟踪目标，再把断开的三维轨迹重新连接起来。',
+      'Offline tracking can use what happened next. We combine camera and LiDAR detections, track objects forward and backward in time, and reconnect fragments of the same 3D trajectory.'],
+    image:'bitrack.png',figure:1,remoteImage:'https://arxiv.org/html/2406.18414v2/intro.png',
+    caption:['双向跟踪与轨迹优化','Bidirectional tracking and trajectory refinement'],
+    ref:'2406.18414',version:2,doi:'10.1109/ICRA55743.2025.11128796',
+    repo:'Kemo-Huang/BiTrack'
+  }
+];
+
+export const experience=[
+  { time:['2022 至今','2022 – present'], title:['南方科技大学 · 计算机科学与技术博士在读','PhD student in Computer Science · SUSTech'],
+    text:['研究三维场景流、自动驾驶感知与动态场景的四维重建。','Research on 3D scene flow, perception for autonomous driving and 4D reconstruction of dynamic scenes.'] },
+  { time:['产业经历','Industry'], title:['某具身智能公司','An embodied AI company'] },
+  { time:['2023 至今','2023 – present'], title:['南方科技大学 · 实验室工程师','Laboratory engineer · SUSTech'],
+    text:['为跨学科研究团队开发科研智能体和文档检索工具。','I build research agents and document retrieval tools for interdisciplinary teams.'] },
+  { time:'2016 – 2020', title:['南方科技大学 · 计算机科学与技术学士','Bachelor’s degree in Computer Science · SUSTech'],
+    text:['2019 年参加新加坡国立大学机器人与深度学习暑期项目。','In 2019 I joined a summer program in tele-robotics and deep learning at the National University of Singapore.'] }
+];

@@ -1,0 +1,4 @@
+docs/*.js linguist-generated=true
+docs/style.css linguist-generated=true
+docs/index.html linguist-generated=true
+docs/assets/*.glb binary
