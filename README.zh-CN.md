@@ -26,9 +26,9 @@
 </p>
 
 <p>
-  <a href="https://github.com/YQChen8/SSF-PAN/tree/main/submit"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ssf-pan.png"><img align="left" width="14%" src="./assets/ssf-pan-light.png" alt="SSF-PAN"></picture></a>
+  <a href="https://github.com/YQChen8/SSF-PAN"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/ssf-pan.png"><img align="left" width="14%" src="./assets/ssf-pan-light.png" alt="SSF-PAN"></picture></a>
   <strong>SSF-PAN</strong> &ensp; <sub>IEEE&nbsp;RA-L&nbsp;2025</sub><br>
-  <a href="https://github.com/YQChen8/SSF-PAN/tree/main/submit">CARLA 仿真</a> &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2501.16754">论文</a><br>
+  <a href="https://github.com/YQChen8/SSF-PAN">CARLA 仿真</a> &nbsp;·&nbsp; <a href="https://arxiv.org/abs/2501.16754">论文</a><br>
   用语义场景流识别行驶中的车辆，在没有先验地图的道路上自主导航。<br clear="left">
 </p>
 
