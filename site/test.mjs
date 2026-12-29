@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import {Vector3,Box3} from 'three';
 import {arm,gripLocal,hinge,maxAngle,poseAt,shoulder,toWrist,travel} from './src/mechanism.mjs';
+import {blinkAt, poseLid} from './src/blink.mjs';
 import {papers} from './src/papers.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -131,5 +132,36 @@ test('Sampled links and joints clear the moving panel, drawer tray, housing and 
       check(shoulder.clone().lerp(elbow,j/40),.34);
       check(elbow.clone().lerp(wrist,j/40),.31);
     }
+  }
+});
+
+test('Each independent eyelid has three compatible shapes and a smooth close', () => {
+  const raw=readFileSync(resolve(docs,'assets/researcher.glb'));
+  const gltf=JSON.parse(raw.subarray(20,20+raw.readUInt32LE(12)).toString());
+  for(const side of ['left','right']){
+    const eye=gltf.nodes.find(node=>node.name===side+'Eye');
+    const lid=gltf.nodes.find(node=>node.name===side+'Lid');
+    assert.ok(eye.children.includes(gltf.nodes.indexOf(lid)));
+    const mesh=gltf.meshes[lid.mesh];
+    assert.deepEqual(mesh.weights,[0,0,0]);
+    const part=mesh.primitives[0];
+    assert.equal(part.targets.length,3);
+    for(const key of ['POSITION','NORMAL'])for(const shape of part.targets){
+      assert.equal(gltf.accessors[shape[key]].count,gltf.accessors[part.attributes[key]].count);
+    }
+  }
+  const weights=[0,0,0];
+  for(let i=0;i<=100;i++){
+    const t=i/100;
+    poseLid(weights,t);
+    assert.ok(weights.every(v=>v>=0&&v<=1));
+    assert.ok(weights.reduce((n,v)=>n+v,0)<=1+1e-8);
+    close(.2*weights[0]+.6*weights[1]+weights[2],t);
+  }
+  for(const [hold,fall] of [[.023,.098],[.055,.121]]){
+    assert.equal(blinkAt(0,hold,fall),1);
+    assert.equal(blinkAt(-hold,hold,fall),1);
+    assert.equal(blinkAt(hold+fall+.005,hold,fall),0);
+    close(blinkAt(hold+fall/2,hold,fall),.5);
   }
 });

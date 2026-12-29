@@ -18,10 +18,7 @@ export async function researcher(source) {
   }
   const {scene}=await loader.parseAsync(data,'');
   const head=scene.getObjectByName('head');
-  const eyes=['leftEye','rightEye'].map(name=>{
-    const root=scene.getObjectByName(name);
-    return {root,y0:root.position.y};
-  });
+  const eyes=['leftLid','rightLid'].map(name=>scene.getObjectByName(name)).filter(Boolean);
   // Soft contact shadows are baked into the vertex colours. The narrow
   // striped highlights on the receiver should still move with the camera.
   return {scene,head,eyes};

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {createModel} from './diorama.js';
 import {V} from './shapes.js';
+import {blinkAt,poseLid} from './blink.mjs';
 
 // [target x, y, z, visible height, azimuth, elevation] for the four studies.
 const overview=[.03,1.746,0,5.14,.169,.139];
@@ -88,12 +89,12 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     const nod=jump||since>1.1?0:Math.sin(since*10)*Math.exp(-3.2*since);
     model.head.rotation.set(-.017+.01*Math.sin(sec*1.17)+gazeY*.088+.183*nod,
       .062+Math.sin(sec*.86)*.034+gazeX*.19,.039+.008*Math.sin(sec*1.32));
-    const blink=Math.min(1,Math.abs((sec+1.15)%5.12-.148)*11);
-    for(const {root,y0} of model.eyes){
-      const wink=root.name==='leftEye'?Math.min(1,Math.abs(since-.176)*6.2):1;
-      const opening=jump?1:.047+.953*Math.min(wink,blink);
-      root.scale.y=opening;
-      root.position.y=y0-(1-opening)*.046;
+    const blink=jump?0:blinkAt((sec+1.15)%5.12-.148,.023,.098);
+    const wink=jump?0:blinkAt(since-.176,.055,.121);
+    for(const lid of model.eyes){
+      const closure=lid.name==='leftLid'?Math.max(wink,blink):blink;
+      lid.visible=closure>0;
+      poseLid(lid.morphTargetInfluences,closure);
     }
     model.update(sec);
     renderer.render(scene,camera);
