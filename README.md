@@ -3,13 +3,13 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/street-mobile.webp">
   <source media="(max-width: 600px)" srcset="./assets/street-light-mobile.webp">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/street.webp">
-  <img src="./assets/street-light.webp" width="100%" alt="Yinqi Chen · 3D vision and robotics. Open the interactive research profile.">
+  <img src="./assets/street-light.webp" width="100%" alt="Yinqi Chen · 3D vision and embodied AI. Open the interactive research profile.">
 </picture></a>
 </p>
 
 [**3D homepage ↗**](https://yqchen8.github.io/YQChen8/?lang=en) &nbsp; · &nbsp; [Demo · 0:31](https://yqchen8.github.io/YQChen8/?lang=en#benchmark) &nbsp; · &nbsp; [中文版](./README.zh-CN.md)
 
-I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). I study **3D scene flow** for autonomous driving. I use consecutive LiDAR scans to trace motion from the turn of a car to the swing of a pedestrian’s arm.
+I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). My work on **3D scene flow** tracks motion in LiDAR scans, from a turning car to a pedestrian’s swinging arm. In [**embodied AI**](https://yqchen8.github.io/YQChen8/?lang=en#embodied), I’m interested in how motion constraints guide robotic manipulation.
 
 ## Selected papers and preprints
 
@@ -39,6 +39,15 @@ I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse
   <strong>BiTrack</strong> &ensp; <sub>ICRA&nbsp;2025 &nbsp;·&nbsp; Co-first author</sub><br>
   <a href="https://doi.org/10.1109/ICRA55743.2025.11128796">Paper</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2406.18414">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/Kemo-Huang/BiTrack">Team code</a><br>
   We track objects in both directions to bridge gaps caused by occlusion.<br clear="left">
+</p>
+
+## Embodied AI
+
+<p>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><img align="left" width="18%" src="./docs/assets/arm/door-60.webp" alt="3D illustration of a robot arm opening a cabinet"></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><strong>How does a robot open a door or a drawer?</strong></a><br>
+  Move the slider to compare the gripper’s path and wrist orientation in 3D.<br>
+  <sub>Up next &nbsp;·&nbsp; <strong>ArtiPan</strong></sub><br clear="left">
 </p>
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

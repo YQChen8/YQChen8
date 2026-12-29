@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfbfd">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Yinqi Chen 陈胤淇, PhD student at SUSTech. 3D vision, LiDAR scene flow, autonomous driving and robotics.">
-  <meta property="og:title" content="Yinqi Chen · 3D vision and robotics">
-  <meta property="og:description" content="LiDAR scene flow, non-rigid motion and navigation. Research papers, open implementations and a benchmark tour.">
+  <meta name="description" content="Yinqi Chen 陈胤淇, PhD student at SUSTech. 3D vision, LiDAR scene flow, autonomous driving and embodied AI.">
+  <meta property="og:title" content="Yinqi Chen · 3D vision and embodied AI">
+  <meta property="og:description" content="3D scene flow, robot manipulation and navigation. Research papers, implementations and interactive illustrations.">
   <meta property="og:type" content="website"><meta property="og:image" content="https://yqchen8.github.io/YQChen8/assets/model.png">
   <link rel="icon" href="favicon.svg">
-  <title>陈胤淇 · 三维视觉与机器人</title>
-  <link rel="stylesheet" href="style.css?v=f6391d5cb7">
+  <title>陈胤淇 · 三维视觉与具身智能</title>
+  <link rel="stylesheet" href="style.css?v=d73dcd5443">
 </head>
 <body id="top"><a class="skip" href="#papers"><span lang="zh-CN" class="zh">跳到论文</span><span lang="en" class="en">Skip to papers</span></a>
     <div class="wrap">
@@ -20,6 +20,7 @@
         <nav data-zh="主导航" data-en="Main navigation" aria-label="主导航">
       <a href="#papers"><span lang="zh-CN" class="zh">论文</span><span lang="en" class="en">Papers</span></a>
       <a href="#benchmark"><span lang="zh-CN" class="zh">演示</span><span lang="en" class="en">Demo</span></a>
+      <a href="#embodied"><span lang="zh-CN" class="zh">具身智能</span><span lang="en" class="en">Embodied AI</span></a>
       <a href="#about"><span lang="zh-CN" class="zh">经历</span><span lang="en" class="en">Background</span></a>
       <a href="https://github.com/YQChen8" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon i-open" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </nav>
@@ -29,10 +30,10 @@
         <section class="hero" aria-labelledby="name" id="intro">
     <div class="copy" aria-live="polite">
       <div class="bio">
-        <div class="overline">3D VISION &nbsp; / &nbsp; ROBOTICS</div>
+        <div class="overline">3D VISION &nbsp; / &nbsp; EMBODIED AI</div>
         <div class="signature"><h1 id="name"><span lang="zh-CN" class="zh" data-edit-id="bio-heading-zh-CN">陈胤淇</span><span lang="en" class="en" data-edit-id="bio-heading-en">Yinqi Chen</span></h1><span class="alternate"><span lang="zh-CN" class="zh" data-edit-id="bio-second-zh-CN">Yinqi Chen</span><span lang="en" class="en" data-edit-id="bio-second-en">陈胤淇</span></span></div>
         <p class="position"><span lang="zh-CN" class="zh" data-edit-id="bio-position-zh-CN">南方科技大学计算机科学与工程系博士生</span><span lang="en" class="en" data-edit-id="bio-position-en">PhD student in Computer Science at SUSTech</span></p>
-        <p class="statement"><span lang="zh-CN" class="zh" data-edit-id="bio-intro-zh-CN">我研究自动驾驶中的三维场景流。汽车转弯、行人摆臂时，我用相邻两帧激光雷达点云估计每个点的位移。</span><span lang="en" class="en" data-edit-id="bio-intro-en">I study 3D scene flow for autonomous driving. Using consecutive LiDAR scans, I track motion from the turn of a car to the swing of a pedestrian’s arm.</span></p>
+        <p class="statement"><span lang="zh-CN" class="zh" data-edit-id="bio-intro-zh-CN">我研究三维场景流与具身智能，用激光雷达点云追踪车辆和行人的运动，也探索机器人如何根据物体的运动方式调整动作。</span><span lang="en" class="en" data-edit-id="bio-intro-en">I study 3D scene flow and embodied AI. I track vehicles and pedestrians in LiDAR scans and explore how the motion of objects guides robotic manipulation.</span></p>
         <div class="ctas">
           <a href="#papers" class="action"><span lang="zh-CN" class="zh">阅读论文</span><span lang="en" class="en">Explore papers</span><svg class="icon i-down" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
           <a href="#benchmark" class="quiet"><svg class="icon i-play" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path stroke="none" fill="currentColor" d="m10 7.5 6.6 4.5-6.6 4.5Z"/></svg><span lang="zh-CN" class="zh">研究演示</span><span lang="en" class="en">Watch demo</span> <span>0:31</span></a>
@@ -252,6 +253,49 @@
       <figcaption id="tour-caption"><span lang="zh-CN" class="zh" data-edit-id="bench-tour-zh-CN">31 秒无声演示 · 排行榜、训练曲线和点云中的行人网格</span><span lang="en" class="en" data-edit-id="bench-tour-en">31 s · Silent tour of the leaderboard, training curves and pedestrian meshes in LiDAR scans</span></figcaption>
     </figure>
   </section>
+        <section id="embodied" aria-labelledby="embodied-title" data-kind="door" data-degrees="70" data-centimetres="11">
+    <div class="embodied-copy">
+      <div class="overline">ROBOT MANIPULATION</div>
+      <h2 id="embodied-title"><span lang="zh-CN" class="zh" data-edit-id="embodied-heading-zh-CN">具身智能</span><span lang="en" class="en" data-edit-id="embodied-heading-en">Embodied AI</span></h2>
+      <p class="embodied-question"><span lang="zh-CN" class="zh" data-edit-id="embodied-question-zh-CN">同样是抓住把手，开柜门和拉抽屉时，机械臂该走怎样的轨迹？</span><span lang="en" class="en" data-edit-id="embodied-question-en">A cabinet door and a drawer have the same handle. How should a robot pull each one?</span></p>
+      <div class="mechanisms" role="group" aria-label="选择操作" data-zh="选择操作" data-en="Choose an action">
+        <button type="button" data-mechanism="door" aria-pressed="true"><span lang="zh-CN" class="zh">开柜门</span><span lang="en" class="en">Cabinet door</span></button>
+        <button type="button" data-mechanism="drawer" aria-pressed="false"><span lang="zh-CN" class="zh">拉抽屉</span><span lang="en" class="en">Drawer</span></button>
+      </div>
+      <div class="explanation" aria-live="polite" aria-atomic="true">
+        <p data-rule="door"><span lang="zh-CN" class="zh" data-edit-id="hinge-note-zh-CN">柜门绕铰链转动。夹爪沿圆弧移动，机械臂的腕关节也随门板转向。</span><span lang="en" class="en" data-edit-id="hinge-note-en">A door pivots about its hinge. The gripper follows an arc while the wrist turns with the door.</span></p>
+        <p data-rule="drawer" hidden><span lang="zh-CN" class="zh" data-edit-id="rail-note-zh-CN">抽屉沿滑轨移动。夹爪沿直线向外拉，腕关节保持原来的朝向。</span><span lang="en" class="en" data-edit-id="rail-note-en">A drawer slides on rails. The gripper moves in a straight line and the wrist keeps its orientation.</span></p>
+      </div>
+      <div id="artipan" class="up-next"><span><span lang="zh-CN" class="zh">后续项目</span><span lang="en" class="en">Up next</span></span><strong>ArtiPan</strong></div>
+    </div>
+    <figure class="arm-example">
+      <div class="arm-stage" role="img" aria-describedby="arm-caption" aria-label="机械臂抓住柜门把手" data-zh="机械臂抓住柜门把手" data-en="Robot arm holding a cabinet handle">
+        <img data-pose="door-0" data-src="assets/arm/door-0.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="door-20" data-src="assets/arm/door-20.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="door-40" data-src="assets/arm/door-40.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="door-60" src="assets/arm/door-60.webp" width="972" height="672" loading="lazy" draggable="false" alt="">
+        <img data-pose="door-80" data-src="assets/arm/door-80.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="door-100" data-src="assets/arm/door-100.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="drawer-0" data-src="assets/arm/drawer-0.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="drawer-20" data-src="assets/arm/drawer-20.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="drawer-40" data-src="assets/arm/drawer-40.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="drawer-60" data-src="assets/arm/drawer-60.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="drawer-80" data-src="assets/arm/drawer-80.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <img data-pose="drawer-100" data-src="assets/arm/drawer-100.webp" width="972" height="672" loading="lazy" draggable="false" alt="" hidden>
+        <canvas aria-hidden="true"></canvas>
+      </div>
+      <div class="arm-controls">
+        <button type="button" class="arm-go" aria-controls="arm-travel"><svg class="icon i-play" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path stroke="none" fill="currentColor" d="m10 7.5 6.6 4.5-6.6 4.5Z"/></svg>
+          <span data-action="open"><span lang="zh-CN" class="zh">打开</span><span lang="en" class="en">Open</span></span><span data-action="close" hidden><span lang="zh-CN" class="zh">合上</span><span lang="en" class="en">Close</span></span>
+        </button>
+        <label for="arm-travel" class="arm-range">
+          <input type="range" id="arm-travel" min="0" max="100" value="60" step="1" aria-label="开合程度" data-zh="开合程度" data-en="Opening amount">
+        </label>
+        <output for="arm-travel" aria-live="off">42°</output>
+      </div>
+      <figcaption id="arm-caption"><span lang="zh-CN" class="zh" data-edit-id="arm-caption-zh-CN">交互示意 · 拖动滑块，观察把手在桌面上的橙色投影轨迹。</span><span lang="en" class="en" data-edit-id="arm-caption-en">Interactive illustration · Move the slider to trace the handle’s path on the table.</span></figcaption>
+    </figure>
+  </section>
         <section id="about" aria-labelledby="about-title">
           <h2 id="about-title"><span lang="zh-CN" class="zh" data-edit-id="about-title-zh-CN">教育与经历</span><span lang="en" class="en" data-edit-id="about-title-en">Background</span></h2>
           <ol><li><span class="when"><span lang="zh-CN" class="zh">2022 至今</span><span lang="en" class="en">2022 – present</span></span>
@@ -273,6 +317,6 @@
       <div class="image-box"><img alt=""></div><a class="view-source" target="_blank" rel="noopener noreferrer"><span lang="zh-CN" class="zh">查看论文原文</span><span lang="en" class="en">Open full text</span> <svg class="icon i-open" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </dialog>
     <div id="notice" role="status"></div>
-  <script type="module" src="app.js?v=d7bedf35ca"></script>
+  <script type="module" src="app.js?v=de4575bc01"></script>
 </body>
 </html>

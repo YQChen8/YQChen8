@@ -172,3 +172,5 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   resize();request();
   return {select,move,pause(value){stopped=value;request()},metrics:()=>renderer.info.render};
 }
+
+export {workbench} from './workbench.js';

@@ -1,3 +1,5 @@
+import {connectWorkbench} from './controls.js';
+
 const root=document.documentElement;
 const one=(q,base=document)=>base.querySelector(q);
 const all=(q,base=document)=>Array.from(base.querySelectorAll(q));
@@ -10,7 +12,7 @@ const url=new URL(location.href);
 const langBtn=one('.lang'),hero=one('.hero'),model=one('.model');
 const ids=all('.tag').map(b=>b.dataset.choose);
 const viewer=one('#viewer'), notice=one('#notice');
-const canvas=one('canvas');
+const canvas=one('.model canvas');
 const originalLabel={zh:canvas.dataset.zh,en:canvas.dataset.en};
 let stage, current='', paused=false, timer;
 let theme=pref('theme');
@@ -20,7 +22,7 @@ function tell(msg){
 }
 function setLang(lang){
   root.lang=lang==='en'?'en':'zh-CN';
-  document.title=cn()?'陈胤淇 · 三维视觉与机器人':'Yinqi Chen · 3D Vision & Robotics';
+  document.title=cn()?'陈胤淇 · 三维视觉与具身智能':'Yinqi Chen · 3D Vision & Embodied AI';
   langBtn.textContent=cn()?'EN':'中文';
   langBtn.setAttribute('aria-label',cn()?'Switch to English':'切换到中文');
   langBtn.lang=cn()?'en':'zh-CN';
@@ -114,7 +116,7 @@ new ResizeObserver(still).observe(one('.object'));
 document.fonts.ready.then(still);
 async function load3D(){
   try{
-    if(!one('canvas').getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'}))throw Error('Static illustrations');
+    if(!canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'}))throw Error('Static illustrations');
     const {stage:init}=await import('./scene.js');
     stage=await init(model,project);
     if(current)stage.select(current);
@@ -128,6 +130,7 @@ async function load3D(){
   }
 }
 load3D();
+connectWorkbench(one('#embodied'),()=>import('./scene.js'));
 
 function filter(flag,announce=true) {
   const articles=all('#papers article');

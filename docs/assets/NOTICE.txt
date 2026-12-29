@@ -4,6 +4,8 @@ Website and design
 The interactive research figurine and miniature driving scene were made for this page.
 The character is a custom 3D sculpt based on a design created with ImageGen.
 The small animated walker and traffic points are synthetic illustrations.
+The articulated workbench is an original kinematic illustration of a hinge and a sliding rail.
+It uses synthetic geometry. All stills are rendered from the same model.
 Layout workflow based on Personal Homepage Skill by powerycy.
 https://github.com/shengjidaguai-china/personal-homepage-skill
 

@@ -49,8 +49,8 @@ if(!isFile){
 const script=isFile?`<script>${main.text.replace(/<\/script/gi,'<\\/script')}</script>`:
   `<script type="module" src="app.js?v=${hash(main.contents)}"></script>`;
 const meta=isFile?`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; media-src data: blob:; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; object-src 'none'">`:
-  `<meta property="og:title" content="Yinqi Chen · 3D vision and robotics">
-  <meta property="og:description" content="LiDAR scene flow, non-rigid motion and navigation. Research papers, open implementations and a benchmark tour.">
+  `<meta property="og:title" content="Yinqi Chen · 3D vision and embodied AI">
+  <meta property="og:description" content="3D scene flow, robot manipulation and navigation. Research papers, implementations and interactive illustrations.">
   <meta property="og:type" content="website"><meta property="og:image" content="https://yqchen8.github.io/YQChen8/assets/model.png">`;
 const styles=isFile?'<style>'+inlineCss+'</style>':`<link rel="stylesheet" href="style.css?v=${hash(css)}">`;
 const icon=isFile?'data:image/svg+xml,'+encodeURIComponent(logo(42)):'favicon.svg';
@@ -63,10 +63,10 @@ const html=`<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfbfd">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Yinqi Chen 陈胤淇, PhD student at SUSTech. 3D vision, LiDAR scene flow, autonomous driving and robotics.">
+  <meta name="description" content="Yinqi Chen 陈胤淇, PhD student at SUSTech. 3D vision, LiDAR scene flow, autonomous driving and embodied AI.">
   ${meta}
   <link rel="icon" href="${icon}">
-  <title>陈胤淇 · 三维视觉与机器人</title>
+  <title>陈胤淇 · 三维视觉与具身智能</title>
   ${styles}
 </head>
 ${body(asset,isFile).replace(/^[ \t]+$/gm,'')}

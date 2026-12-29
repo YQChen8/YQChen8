@@ -3,6 +3,8 @@ import {readFileSync, existsSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
+import {Vector3,Box3} from 'three';
+import {arm,gripLocal,hinge,maxAngle,poseAt,shoulder,toWrist,travel} from './src/mechanism.mjs';
 import {papers} from './src/papers.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -50,4 +52,84 @@ test('Page anchors, scripts, font URLs and local media resolve', () => {
   assert.equal(model.subarray(0,4).toString(), 'glTF');
   assert.equal(model.readUInt32LE(4), 2);
   assert.equal(model.readUInt32LE(8), model.length);
+});
+
+test('The interactive workbench is separate from publications and includes offline poses', () => {
+  const panel = html.match(/<section id="embodied"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(panel);
+  assert.ok(panel.includes('data-degrees="'+maxAngle+'"'));
+  assert.ok(panel.includes('data-centimetres="'+travel*10+'"'));
+  assert.equal((panel.match(/data-pose=/g)||[]).length, 12);
+  for (const kind of ['door','drawer']) {
+    for (let i=0;i<=100;i+=20) {
+      const file='assets/arm/'+kind+'-'+i+'.webp';
+      assert.ok(panel.includes(file));
+      const photo=readFileSync(resolve(docs,file));
+      assert.equal(photo.subarray(8,12).toString(),'WEBP');
+    }
+  }
+  const upcoming = panel.match(/<div id="artipan"[^>]*>(.*?)<\/div>/)?.[1];
+  assert.match(upcoming, /ArtiPan/);
+  assert.doesNotMatch(upcoming, /href|arxiv|DOI/i);
+  for (const article of articles.values()) assert.doesNotMatch(article, /ArtiPan/i);
+});
+
+const close = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} vs ${b}`);
+const up = new Vector3(0,1,0);
+
+test('At every opening the same jaws follow the handle, with two rigid links and a moving wrist', () => {
+  const start=hinge.clone().add(gripLocal);
+  for (const kind of ['door','drawer']) {
+    let previous;
+    for (let i=0;i<=200;i++) {
+      const t=i/200;
+      const {elbow,wrist,contact,normal,yaw,pivot,baseYaw}=poseAt(kind,t);
+      close(elbow.distanceTo(shoulder),arm[0]);
+      close(elbow.distanceTo(wrist),arm[1]);
+      close(wrist.clone().addScaledVector(normal,-toWrist).distanceTo(contact),0);
+      close(contact.clone().sub(pivot).applyAxisAngle(up,-yaw).distanceTo(gripLocal),0);
+      close(wrist.clone().sub(shoulder).applyAxisAngle(up,-baseYaw).z,0);
+      if(kind==='door') {
+        close(contact.distanceTo(hinge),gripLocal.length());
+        close(normal.angleTo(new Vector3(0,0,1)),t*maxAngle*Math.PI/180);
+        close(pivot.distanceTo(hinge),0);
+      } else {
+        close(contact.x,start.x);
+        close(contact.y,start.y);
+        close(contact.z-start.z,travel*t);
+        close(normal.z,1);
+        close(yaw,0);
+      }
+      if(previous)assert.ok(previous.distanceTo(elbow)<.03);
+      previous=elbow;
+    }
+  }
+});
+
+test('Sampled links and joints clear the moving panel, drawer tray, housing and table', () => {
+  // Conservative envelopes for the parts in workbench.js, in their own local frames.
+  const housing=new Box3(new Vector3(-.008,.12,-1.535),new Vector3(2.03,1.85,-.015));
+  const panel=new Box3(new Vector3(.01,-.70,-.081),new Vector3(1.76,.70,.088));
+  const tray=new Box3(new Vector3(.15,.26,-1.35),new Vector3(1.86,1.10,0));
+  for(const kind of ['door','drawer']) for(let i=0;i<=200;i++){
+    const t=i/200;
+    const {elbow,wrist,pivot,yaw}=poseAt(kind,t);
+    const check=(point,radius)=>{
+      const local=point.clone().sub(pivot).applyAxisAngle(up,-yaw);
+      assert.ok(point.y>radius);
+      assert.ok(housing.distanceToPoint(point)>radius);
+      assert.ok(panel.distanceToPoint(local)>radius,kind+' panel at '+t);
+      if(kind==='drawer'){
+        const offset=point.clone().sub(new Vector3(0,0,t*travel));
+        assert.ok(tray.distanceToPoint(offset)>radius);
+      }
+    };
+    check(shoulder,.41);
+    check(elbow,.35);
+    check(wrist,.24);
+    for(let j=0;j<=40;j++){
+      check(shoulder.clone().lerp(elbow,j/40),.34);
+      check(elbow.clone().lerp(wrist,j/40),.31);
+    }
+  }
 });
