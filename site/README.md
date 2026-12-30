@@ -2,7 +2,7 @@
 
 [English](https://yqchen8.github.io/YQChen8/?lang=en) · [中文](https://yqchen8.github.io/YQChen8/?lang=zh-CN) · [GitHub profile](../README.md)
 
-A wheeled humanoid steers around a cone, ducks under a low bar and waves to the researcher. The researcher follows its path, nods and raises a scanner. The 22-second round trip plays automatically on the homepage. Pause it with the motion control. Reduced motion keeps the opening pose still.
+A wheeled humanoid steers around a cone, ducks under a low bar and waves to the researcher. The researcher follows its path, nods and raises a scanner. The 22-second round trip plays automatically on the homepage. Pause it with the motion control. Reduced motion fixes the camera and disables decorative transitions. The robot keeps moving on the landing page, with a pause control. On slow connections a rendered sequence plays while the 3D model loads.
 
 Select the robot or **Step through** to [explore the outward journey](https://yqchen8.github.io/YQChen8/?lang=en#embodied). Scrub the 11-second timeline or select Follow for a closer view. Drag to orbit, use the arrow keys to rotate, and press Home to reset the camera. Press Escape to return. The course and sensor traces illustrate whole-body obstacle avoidance.
 

@@ -13,7 +13,7 @@
 
 [**3D homepage ↗**](https://yqchen8.github.io/YQChen8/?lang=en) &nbsp; · &nbsp; [中文版](./README.zh-CN.md)
 
-I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). I use **3D scene flow** to track motion in LiDAR scans, from a turning car to a pedestrian’s swinging arm. My [**embodied AI**](https://yqchen8.github.io/YQChen8/?lang=en#embodied) research explores how wheeled humanoids combine sensor observations to plan a path and avoid obstacles with their whole body.
+I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). I study **3D scene flow** and **world models** for autonomous driving. I use LiDAR to track motion, from a turning car to a pedestrian’s swinging arm. My [**embodied AI**](https://yqchen8.github.io/YQChen8/?lang=en#embodied) research explores how wheeled humanoids combine sensor observations to plan a path and avoid obstacles with their whole body.
 
 ## Selected papers and preprints
 
@@ -33,7 +33,7 @@ I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse
 
 <p>
   <a href="https://yqchen8.github.io/YQChen8/?lang=en#benchmark"><img align="left" width="14%" src="./docs/assets/benchmark-preview.jpg" alt="SUScape-Flow Benchmark"></a>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=en#benchmark"><strong>▶ SFB video · 0:31</strong></a> &ensp; <sub>MeshBind &nbsp;·&nbsp; SUScape-Flow Benchmark</sub><br>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#benchmark"><strong>SUScape-Flow Benchmark</strong></a> &ensp; <sub>MeshBind &nbsp;·&nbsp; 31-second demo</sub><br>
   Explore the leaderboard, training curves and pedestrian meshes in LiDAR scans.<br clear="left">
 </p>
 

@@ -46,7 +46,14 @@ test('SFB belongs to MeshBind and appears before the next publication',()=>{
   assert.equal((html.match(/<video\b/g)||[]).length,1);
   assert.ok(section.indexOf('class="paper-figure')<section.indexOf('id="benchmark"'));
   assert.ok(html.indexOf('id="benchmark"')<html.indexOf('<article id="ssf-pan"'));
-  assert.match(section,/href="#benchmark"/);
+  assert.doesNotMatch(html,/href="#benchmark"|SFB 视频|SFB video/i);
+  assert.equal((html.match(/class="watch"/g)||[]).length,1);
+});
+
+test('The introduction groups four research areas and points to papers',()=>{
+  const bio=html.match(/<div class="bio">[\s\S]*?<\/div>\s*<\/div>\s*<div class="signature"/)[0];
+  for (const area of ['3D Vision','Embodied AI','Autonomous Driving','World Models'])assert.ok(bio.includes(area));
+  assert.match(html,/class="ctas">\s*<a href="#papers"[^>]*>[\s\S]*?<\/a>\s*<\/div>/);
 });
 
 test('Page anchors, scripts, font URLs and local media resolve', () => {

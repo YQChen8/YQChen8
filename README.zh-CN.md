@@ -13,7 +13,7 @@
 
 [**三维学术主页 ↗**](https://yqchen8.github.io/YQChen8/?lang=zh-CN) &nbsp; · &nbsp; [English](./README.md)
 
-我是**陈胤淇**，[南方科技大学计算机科学与工程系](https://cse.sustech.edu.cn/)博士生。我研究**三维场景流**，用激光雷达点云追踪车辆转弯、行人摆臂等运动。在[**具身智能**](https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied)方向，我研究轮式人形机器人的融合导航与全身避障。
+我是**陈胤淇**，[南方科技大学计算机科学与工程系](https://cse.sustech.edu.cn/)博士生。我研究自动驾驶中的**三维场景流**和**世界模型**，用激光雷达点云分析车辆转弯、行人摆臂等运动。在[**具身智能**](https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied)方向，我研究轮式人形机器人的融合导航与全身避障。
 
 ## 代表论文与预印本
 
@@ -33,7 +33,7 @@
 
 <p>
   <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#benchmark"><img align="left" width="14%" src="./docs/assets/benchmark-preview.jpg" alt="SUScape-Flow Benchmark"></a>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#benchmark"><strong>▶ SFB 视频 · 31 秒</strong></a> &ensp; <sub>MeshBind &nbsp;·&nbsp; SUScape-Flow Benchmark</sub><br>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#benchmark"><strong>SUScape-Flow Benchmark</strong></a> &ensp; <sub>MeshBind &nbsp;·&nbsp; 31 秒演示</sub><br>
   查看排行榜、训练曲线和激光雷达点云中的行人网格。<br clear="left">
 </p>
 

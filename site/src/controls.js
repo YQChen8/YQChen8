@@ -9,12 +9,12 @@ export function connectNavigation(hero,reduced){
   const seconds=11;
   let rig,ready=false,enabled=false,running=false,inside=false,previous=0,raf=0,time=0,lastIndex=-1;
   let fallback=false,home=true,held=false,elapsedHome=0,frameShown=-1;
-  const automatic=()=>home&&fallback&&!reduced.matches&&!held;
+  const automatic=()=>home&&fallback&&!held;
   const ticking=()=>enabled?running:automatic();
   const resting=get('.fallback');
   const poster=get('.navigation-still');
   const revealSheet=img=>{
-    if(!fallback||img.hidden||(!enabled&&(!home||reduced.matches)))return;
+    if(!fallback||img.hidden||(!enabled&&!home))return;
     const waiting=img.naturalWidth===0;
     poster.hidden=!enabled||!waiting;
     resting.hidden=!home||!waiting;
@@ -64,7 +64,7 @@ export function connectNavigation(hero,reduced){
   }
   function render(){
     if(!ready)return;
-    if(fallback&&(enabled||home&&!reduced.matches))fallbackFrame();
+    if(fallback&&(enabled||home))fallbackFrame();
     else{
       reel.hidden=true;poster.hidden=true;
       resting.hidden=!home;
@@ -126,6 +126,8 @@ export function connectNavigation(hero,reduced){
     setRenderer(value){
       rig=value;ready=true;
       fallback=!value;
+      if(rig&&home&&elapsedHome>0)rig.resumePatrol(elapsedHome);
+      previous=0;
       render();queue();
     },
     pauseHome(value){

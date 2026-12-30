@@ -133,6 +133,12 @@ still();
 new ResizeObserver(still).observe(one('.object'));
 document.fonts.ready.then(still);
 async function load3D(){
+  // A slow WebGL download must not leave the opening pose on screen.
+  // On fast connections the extra images are never requested.
+  const waiting=setTimeout(()=>{
+    hero.dataset.waiting='true';
+    tour.setRenderer(null);
+  },1350);
   try{
     if(!canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'}))throw Error('Static illustrations');
     const {stage:init}=await import('./scene.js');
@@ -147,7 +153,7 @@ async function load3D(){
     canvas.tabIndex=-1;
     canvas.setAttribute('aria-hidden','true');
     tour.setRenderer(null);
-  }
+  }finally{clearTimeout(waiting);delete hero.dataset.waiting}
 }
 load3D();
 
@@ -163,7 +169,9 @@ function filter(flag,announce=true) {
 all('[data-filter]').forEach(b=>b.onclick=()=>filter(b.dataset.filter));
 function reveal(hash){
   const id=hash.replace(/^#/,'');
-  if(ids.includes(id)||(id==='benchmark'&&one('#meshbind').hidden))filter('all',false);
+  const restore=id==='benchmark'&&one('#meshbind').hidden;
+  if(ids.includes(id)||restore)filter('all',false);
+  if(restore)one('#benchmark').scrollIntoView({block:'start',behavior:'instant'});
   if(id==='embodied'){
     if(current!=='embodied')choose('embodied');
   }else if(current==='embodied'||id==='top')choose('');

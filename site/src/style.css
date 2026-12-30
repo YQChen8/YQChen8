@@ -52,6 +52,10 @@ nav a{gap:4px;min-height:44px}
 .copy{padding-right:12px;z-index:2}
 .overline{font-size:13px;font-weight:600;letter-spacing:.145em;color:var(--jade);line-height:1.5;gap:13px;text-transform:uppercase}
 .overline:before{content:"";width:28px;height:2px;background:var(--hot)}
+.fields{align-items:flex-start;line-height:1.72;letter-spacing:.118em;font-size:clamp(11px,.93vw,13px)}
+.fields:before{margin-top:.76em}
+.fields span{display:block;white-space:nowrap}
+.fields i{font-style:normal;margin:0 .46em;color:var(--jade);opacity:.74}
 .signature{display:flex;align-items:baseline;gap:clamp(16px,2vw,30px);margin:24px 0 21px}
 h1{font-size:clamp(50px,5.15vw,72px);font-weight:700;letter-spacing:-.06em;white-space:nowrap;line-height:1.08}
 html:lang(zh) h1{font-size:clamp(54px,5.7vw,80px);letter-spacing:-.047em}
@@ -191,4 +195,4 @@ dialog::backdrop{background:#041519ba;backdrop-filter:blur(7px)}
   .tag:not([aria-pressed=true]):hover{color:var(--jade);background:var(--hover)}
   .show-comparison:hover,.bench-links a:hover{color:#ffc89d!important}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}.motion{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}

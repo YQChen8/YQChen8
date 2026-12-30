@@ -13,6 +13,7 @@ const glyphs={
   close:'<path d="m5 5 14 14M5 19 19 5"/>',
   moon:'<path d="M20 15A9 9 0 0 1 9 3a9.2 9.2 0 1 0 11 12Z"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/>',
+  steps:'<path d="M4 4v16M12 4v16M20 4v16"/><circle cx="4" cy="9" r="2.3" fill="var(--paper)"/><circle cx="12" cy="15" r="2.3" fill="var(--paper)"/><circle cx="20" cy="7" r="2.3" fill="var(--paper)"/>',
   play:'<circle cx="12" cy="12" r="10"/><path stroke="none" fill="currentColor" d="m10 7.5 6.6 4.5-6.6 4.5Z"/>',
   rotate:'<path d="M7.7 7.3C4 8.1 1.5 9.8 1.5 12c0 3 4.7 5.2 10.5 5.2S22.5 15 22.5 12c0-2.1-2.2-3.8-5.8-4.7M5.9 4 9 7.2 5.9 10"/>',
   reset:'<path d="M3.8 10a8.3 8.3 0 1 1 1.4 7M3.8 4v6h6"/>',
@@ -78,8 +79,7 @@ function cover(p,i,asset,portable) {
 }
 function paper(p,i,asset,portable) {
   const cite=p.doi?'DOI '+p.doi:'arXiv '+p.ref;
-  const extra=p.id==='ssf-pan'?link('https://github.com/YQChen8/SSF-SLAM',tx('SSF-SLAM 定位代码','SSF-SLAM odometry')+icon('open',13)):
-    p.id==='meshbind'?`<a href="#benchmark">${icon('play',17)}${tx('SFB 视频','SFB video')}</a>`:'';
+  const extra=p.id==='ssf-pan'?link('https://github.com/YQChen8/SSF-SLAM',tx('SSF-SLAM 定位代码','SSF-SLAM odometry')+icon('open',13)):'';
   return `<article id="${p.id}" data-index="${i}" data-category="${p.doi?'published':'preprint'}">
     <div class="publication">
       <div class="metadata"><span>${num(i)}</span><strong>${p.venue}</strong> <span>${pair(p.role)}</span></div>
@@ -107,13 +107,13 @@ function introduction(asset){
     <span id="embodied" aria-hidden="true"></span>
     <div class="copy">
       <div class="bio">
-        <div class="overline">3D VISION &nbsp; / &nbsp; EMBODIED AI</div>
+        <div class="overline fields" lang="en"><div><span>3D Vision <i>/</i> Embodied AI</span><span>Autonomous Driving <i>/</i> World Models</span></div></div>
         <div class="signature"><h1 id="name">${tx('陈胤淇','Yinqi Chen','bio-heading')}</h1><span class="alternate">${tx('Yinqi Chen','陈胤淇','bio-second')}</span></div>
         <p class="position">${tx('南方科技大学计算机科学与工程系博士生','PhD student in Computer Science at SUSTech','bio-position')}</p>
-        <p class="statement">${tx('我研究三维场景流，用激光雷达点云追踪车辆和行人的运动。最近，我也在探索轮式人形机器人的融合导航与全身避障。','I use 3D scene flow to track vehicles and pedestrians in LiDAR scans. I also study sensor fusion for navigation and whole-body obstacle avoidance in wheeled humanoids.','bio-intro')}</p>
+        <p class="statement">${tx('我研究自动驾驶中的三维场景流与世界模型，关注车辆和行人如何运动。我也在探索轮式人形机器人的融合导航与全身避障。','I study 3D scene flow and world models for autonomous driving, with a focus on how vehicles and pedestrians move. I also explore sensor fusion and whole-body obstacle avoidance for wheeled humanoids.','bio-intro')}</p>
         <div class="ctas">
           <a href="#papers" class="action">${tx('阅读论文','Explore papers')}${icon('down',16)}</a>
-          <a href="#benchmark" class="quiet">${icon('play',21)}${tx('SFB 视频','SFB video')} <span>0:31</span></a>
+
         </div>
       </div>
       ${papers.map(detail).join('\n')}
@@ -136,7 +136,7 @@ function introduction(asset){
         <div class="tags">${papers.map((p,i)=>`<button type="button" class="tag tag-${p.id}" data-choose="${p.id}" aria-pressed="false"><span>${num(i)}</span>${p.name}</button>`).join('')}</div>
       </div>
       <div class="model-control">
-        <button class="tour-launch" aria-controls="navigation" type="button">${icon('play',18)}${tx('动作分解','Step through')}</button>
+        <button class="tour-launch" aria-controls="navigation" type="button">${icon('steps',18)}${tx('动作分解','Step through')}</button>
         <span class="rotate-hint">${icon('rotate',20)}${tx('拖动旋转','Drag to rotate')}</span>
         <span class="study-hint">${icon('rotate',20)}${tx('原理示意 · 使用合成数据','Illustration · synthetic data')}</span>
         <span class="flat-hint">${tx('点标签读论文','Select a paper')}</span>
@@ -197,7 +197,7 @@ function benchmark(asset){
 export function body(asset,portable) {
   const nav=`<nav data-zh="主导航" data-en="Main navigation" aria-label="主导航">
       <a href="#papers">${tx('论文','Papers')}</a>
-      <a href="#benchmark">${tx('SFB 视频','SFB video')}</a>
+
       <a href="#embodied">${tx('具身智能','Embodied AI')}</a>
       <a href="#about">${tx('经历','Background')}</a>
       ${link('https://github.com/YQChen8','GitHub'+icon('open',14))}

@@ -59,10 +59,13 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     draw(performance.now(),true);
   }
   function draw(t,force=false){
+    // The demonstration is foreground content. Reduced motion locks the
+    // camera and removes incidental movement while the robot keeps going.
+    const playing=!stopped&&!selected;
     const jump=stopped || reduced.matches;
     const elapsed=last?Math.max(0,(t-last)/1000):0;
     const dt=Math.min(.075,elapsed);
-    if(last && !force && !drag && dt<.033 && !jump&&selected!=='embodied'){request();return}
+    if(last && !force && !drag && dt<.033 && (playing||!jump)&&selected!=='embodied'){request();return}
     last=t;
     if(!drag && !jump && Math.abs(inertia)>.001){
       goal[4]+=inertia*dt;
@@ -75,11 +78,9 @@ export async function stage(host,update=()=>{},staticFrame=false) {
       if(Math.abs(goal[j]-pose[j])>.0004)changing=true;
     }
     const touring=selected==='embodied';
-    if(!jump&&!touring){
-      if(selected)studyTime+=elapsed;
-      else sec+=elapsed;
-    }
-    const idle=selected?0:Math.sin(sec*2*Math.PI/22)*.029;
+    if(playing)sec+=elapsed;
+    else if(!jump&&!touring)studyTime+=elapsed;
+    const idle=selected||reduced.matches?0:Math.sin(sec*2*Math.PI/22)*.029;
     const since=sec-greet;
     model.update(sec,touring?progress:null,studyTime);
     const enlarged=Number(touring&&closeUp);
@@ -131,7 +132,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
       update(projected,selected,width,height);
     }
     if(host.dataset.rendered!=='true')host.dataset.rendered='true';
-    if((!jump&&!touring)||changing||Math.abs(inertia)>.001&&!jump)request();
+    if(playing||(!jump&&!touring)||changing||Math.abs(inertia)>.001&&!jump)request();
   }
   function request(){
     if(!visible || document.hidden || raf || staticFrame)return;
@@ -230,7 +231,15 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     if(staticFrame||reduced.matches||stopped)draw(performance.now(),true);
     else request();
   }
-  const player={select,move,navigate,setDetail,pause(value){stopped=value;resume()},metrics:()=>renderer.info.render};
+  const player={
+    select,move,navigate,setDetail,
+    pause(value){stopped=value;resume()},
+    resumePatrol(elapsed){
+      if(elapsed>0)sec=elapsed;
+      resume();
+    },
+    metrics:()=>renderer.info.render
+  };
   if(staticFrame)player.sample=t=>{sec=t;draw(performance.now(),true)};
   return player;
 }

@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbfbfd">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Yinqi Chen 陈胤淇, PhD student at SUSTech. 3D vision, LiDAR scene flow, autonomous driving and embodied AI.">
+  <meta name="description" content="Yinqi Chen 陈胤淇, PhD student at SUSTech. 3D vision, LiDAR scene flow, autonomous driving, world models and embodied AI.">
   <meta property="og:title" content="Yinqi Chen · 3D vision and embodied AI">
-  <meta property="og:description" content="3D scene flow, sensor fusion and wheeled humanoid navigation. Research papers, implementations and interactive illustrations.">
+  <meta property="og:description" content="3D vision, embodied AI, autonomous driving and world models. Research papers, implementations and interactive illustrations.">
   <meta property="og:type" content="website"><meta property="og:image" content="https://yqchen8.github.io/YQChen8/assets/model.png">
   <link rel="icon" href="favicon.svg">
   <title>陈胤淇 · 三维视觉与具身智能</title>
-  <link rel="stylesheet" href="style.css?v=aca6ac8aec">
+  <link rel="stylesheet" href="style.css?v=16ee545ac4">
 </head>
 <body id="top"><a class="skip" href="#papers"><span lang="zh-CN" class="zh">跳到论文</span><span lang="en" class="en">Skip to papers</span></a>
     <div class="wrap">
@@ -19,7 +19,7 @@
         <a class="mark" href="#top"><svg aria-hidden="true" width="30" height="30" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><circle cx="11.3" cy="4.5" r="1.9" fill="#087568" opacity="0.8200000000000001"/><circle cx="18.1" cy="4.5" r="1.9" fill="#087568" opacity="0.6"/><circle cx="24.9" cy="4.5" r="1.9" fill="#087568" opacity="0.9299999999999999"/><circle cx="4.5" cy="11.3" r="1.9" fill="#087568" opacity="0.6"/><circle cx="11.3" cy="11.3" r="1.9" fill="#087568" opacity="0.9299999999999999"/><circle cx="18.1" cy="11.3" r="1.9" fill="#087568" opacity="0.71"/><circle cx="24.9" cy="11.3" r="2.95" fill="#d85827" opacity="1"/><circle cx="31.7" cy="11.3" r="1.9" fill="#087568" opacity="0.8200000000000001"/><circle cx="4.5" cy="18.1" r="1.9" fill="#087568" opacity="0.71"/><circle cx="11.3" cy="18.1" r="1.9" fill="#087568" opacity="0.49"/><circle cx="18.1" cy="18.1" r="2.95" fill="#d85827" opacity="1"/><circle cx="24.9" cy="18.1" r="1.9" fill="#087568" opacity="0.6"/><circle cx="31.7" cy="18.1" r="1.9" fill="#087568" opacity="0.9299999999999999"/><circle cx="4.5" cy="24.9" r="1.9" fill="#087568" opacity="0.8200000000000001"/><circle cx="11.3" cy="24.9" r="2.95" fill="#d85827" opacity="1"/><circle cx="18.1" cy="24.9" r="1.9" fill="#087568" opacity="0.9299999999999999"/><circle cx="24.9" cy="24.9" r="1.9" fill="#087568" opacity="0.71"/><circle cx="31.7" cy="24.9" r="1.9" fill="#087568" opacity="0.49"/><circle cx="11.3" cy="31.7" r="1.9" fill="#087568" opacity="0.71"/><circle cx="18.1" cy="31.7" r="1.9" fill="#087568" opacity="0.49"/><circle cx="24.9" cy="31.7" r="1.9" fill="#087568" opacity="0.8200000000000001"/></svg><span>YQChen8</span></a>
         <nav data-zh="主导航" data-en="Main navigation" aria-label="主导航">
       <a href="#papers"><span lang="zh-CN" class="zh">论文</span><span lang="en" class="en">Papers</span></a>
-      <a href="#benchmark"><span lang="zh-CN" class="zh">SFB 视频</span><span lang="en" class="en">SFB video</span></a>
+
       <a href="#embodied"><span lang="zh-CN" class="zh">具身智能</span><span lang="en" class="en">Embodied AI</span></a>
       <a href="#about"><span lang="zh-CN" class="zh">经历</span><span lang="en" class="en">Background</span></a>
       <a href="https://github.com/YQChen8" target="_blank" rel="noopener noreferrer">GitHub<svg class="icon i-open" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
@@ -31,13 +31,13 @@
     <span id="embodied" aria-hidden="true"></span>
     <div class="copy">
       <div class="bio">
-        <div class="overline">3D VISION &nbsp; / &nbsp; EMBODIED AI</div>
+        <div class="overline fields" lang="en"><div><span>3D Vision <i>/</i> Embodied AI</span><span>Autonomous Driving <i>/</i> World Models</span></div></div>
         <div class="signature"><h1 id="name"><span lang="zh-CN" class="zh" data-edit-id="bio-heading-zh-CN">陈胤淇</span><span lang="en" class="en" data-edit-id="bio-heading-en">Yinqi Chen</span></h1><span class="alternate"><span lang="zh-CN" class="zh" data-edit-id="bio-second-zh-CN">Yinqi Chen</span><span lang="en" class="en" data-edit-id="bio-second-en">陈胤淇</span></span></div>
         <p class="position"><span lang="zh-CN" class="zh" data-edit-id="bio-position-zh-CN">南方科技大学计算机科学与工程系博士生</span><span lang="en" class="en" data-edit-id="bio-position-en">PhD student in Computer Science at SUSTech</span></p>
-        <p class="statement"><span lang="zh-CN" class="zh" data-edit-id="bio-intro-zh-CN">我研究三维场景流，用激光雷达点云追踪车辆和行人的运动。最近，我也在探索轮式人形机器人的融合导航与全身避障。</span><span lang="en" class="en" data-edit-id="bio-intro-en">I use 3D scene flow to track vehicles and pedestrians in LiDAR scans. I also study sensor fusion for navigation and whole-body obstacle avoidance in wheeled humanoids.</span></p>
+        <p class="statement"><span lang="zh-CN" class="zh" data-edit-id="bio-intro-zh-CN">我研究自动驾驶中的三维场景流与世界模型，关注车辆和行人如何运动。我也在探索轮式人形机器人的融合导航与全身避障。</span><span lang="en" class="en" data-edit-id="bio-intro-en">I study 3D scene flow and world models for autonomous driving, with a focus on how vehicles and pedestrians move. I also explore sensor fusion and whole-body obstacle avoidance for wheeled humanoids.</span></p>
         <div class="ctas">
           <a href="#papers" class="action"><span lang="zh-CN" class="zh">阅读论文</span><span lang="en" class="en">Explore papers</span><svg class="icon i-down" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
-          <a href="#benchmark" class="quiet"><svg class="icon i-play" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path stroke="none" fill="currentColor" d="m10 7.5 6.6 4.5-6.6 4.5Z"/></svg><span lang="zh-CN" class="zh">SFB 视频</span><span lang="en" class="en">SFB video</span> <span>0:31</span></a>
+
         </div>
       </div>
       <div class="close-up" data-paper="semanticflow" hidden>
@@ -123,9 +123,9 @@
         <div class="model">
           <img class="fallback plate" data-plate="" src="assets/model.png?v=1645305fa4" width="1300" height="1220" alt="Yinqi Chen holding a LiDAR sensor, with a miniature wheeled robot and car beside him">
           <img class="plate" data-plate="semanticflow" src="assets/semanticflow-study.webp" alt="SemanticFlow · synthetic 3D illustration" width="1300" height="1220" loading="lazy" hidden><img class="plate" data-plate="meshbind" src="assets/meshbind-study.webp" alt="MeshBind · synthetic 3D illustration" width="1300" height="1220" loading="lazy" hidden><img class="plate" data-plate="ssf-pan" src="assets/ssf-pan-study.webp" alt="SSF-PAN · synthetic 3D illustration" width="1300" height="1220" loading="lazy" hidden><img class="plate" data-plate="bitrack" src="assets/bitrack-study.webp" alt="BiTrack · synthetic 3D illustration" width="1300" height="1220" loading="lazy" hidden>
-          <img class="plate navigation-still" data-plate="embodied" src="assets/tour/clearance.webp" loading="lazy" alt="The researcher watches a wheeled robot lower its torso to pass under a bar." width="1300" height="1220" hidden>
+          <img class="plate navigation-still" data-plate="embodied" src="assets/tour/clearance.webp?v=fcd712808a" loading="lazy" alt="The researcher watches a wheeled robot lower its torso to pass under a bar." width="1300" height="1220" hidden>
           <div class="reel" hidden role="img" aria-label="轮式机器人绕开锥桶，收臂降低上身通过限高杆" data-zh="轮式机器人绕开锥桶，收臂降低上身通过限高杆" data-en="A wheeled robot goes around a cone, folds its arms and lowers its torso to pass under a bar.">
-            <img alt="" data-frame="0" data-src="assets/tour/0.webp" width="2600" height="2440" hidden><img alt="" data-frame="1" data-src="assets/tour/1.webp" width="2600" height="2440" hidden><img alt="" data-frame="2" data-src="assets/tour/2.webp" width="2600" height="2440" hidden><img alt="" data-frame="3" data-src="assets/tour/3.webp" width="2600" height="2440" hidden><img alt="" data-frame="4" data-src="assets/tour/4.webp" width="2600" height="2440" hidden><img alt="" data-frame="5" data-src="assets/tour/5.webp" width="2600" height="2440" hidden><img alt="" data-frame="6" data-src="assets/tour/6.webp" width="2600" height="2440" hidden><img alt="" data-frame="7" data-src="assets/tour/7.webp" width="2600" height="2440" hidden>
+            <img alt="" data-frame="0" data-src="assets/tour/0.webp?v=5b192f10c9" width="2600" height="2440" hidden><img alt="" data-frame="1" data-src="assets/tour/1.webp?v=e29327ca01" width="2600" height="2440" hidden><img alt="" data-frame="2" data-src="assets/tour/2.webp?v=ee991de13b" width="2600" height="2440" hidden><img alt="" data-frame="3" data-src="assets/tour/3.webp?v=e2c3d72618" width="2600" height="2440" hidden><img alt="" data-frame="4" data-src="assets/tour/4.webp?v=7f846fb9a6" width="2600" height="2440" hidden><img alt="" data-frame="5" data-src="assets/tour/5.webp?v=6f9dea468b" width="2600" height="2440" hidden><img alt="" data-frame="6" data-src="assets/tour/6.webp?v=e9e41f7d47" width="2600" height="2440" hidden><img alt="" data-frame="7" data-src="assets/tour/7.webp?v=f8e779e5b7" width="2600" height="2440" hidden>
           </div>
           <canvas data-model="assets/researcher.glb?v=6e5d454c63" tabindex="0" role="img" aria-label="可旋转的研究员模型" data-zh="研究员和轮式人形机器人。自动演示避障。点机器人查看分解动作，方向键旋转，回车打招呼，Home 复位。" data-en="Researcher with a wheeled humanoid. The robot navigates automatically. Select it to inspect each movement. Use arrow keys to rotate, Enter to wave and Home to reset."></canvas>
         </div>
@@ -134,7 +134,7 @@
         <div class="tags"><button type="button" class="tag tag-semanticflow" data-choose="semanticflow" aria-pressed="false"><span>01</span>SemanticFlow</button><button type="button" class="tag tag-meshbind" data-choose="meshbind" aria-pressed="false"><span>02</span>MeshBind</button><button type="button" class="tag tag-ssf-pan" data-choose="ssf-pan" aria-pressed="false"><span>03</span>SSF-PAN</button><button type="button" class="tag tag-bitrack" data-choose="bitrack" aria-pressed="false"><span>04</span>BiTrack</button></div>
       </div>
       <div class="model-control">
-        <button class="tour-launch" aria-controls="navigation" type="button"><svg class="icon i-play" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path stroke="none" fill="currentColor" d="m10 7.5 6.6 4.5-6.6 4.5Z"/></svg><span lang="zh-CN" class="zh">动作分解</span><span lang="en" class="en">Step through</span></button>
+        <button class="tour-launch" aria-controls="navigation" type="button"><svg class="icon i-steps" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16M12 4v16M20 4v16"/><circle cx="4" cy="9" r="2.3" fill="var(--paper)"/><circle cx="12" cy="15" r="2.3" fill="var(--paper)"/><circle cx="20" cy="7" r="2.3" fill="var(--paper)"/></svg><span lang="zh-CN" class="zh">动作分解</span><span lang="en" class="en">Step through</span></button>
         <span class="rotate-hint"><svg class="icon i-rotate" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.7 7.3C4 8.1 1.5 9.8 1.5 12c0 3 4.7 5.2 10.5 5.2S22.5 15 22.5 12c0-2.1-2.2-3.8-5.8-4.7M5.9 4 9 7.2 5.9 10"/></svg><span lang="zh-CN" class="zh">拖动旋转</span><span lang="en" class="en">Drag to rotate</span></span>
         <span class="study-hint"><svg class="icon i-rotate" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.7 7.3C4 8.1 1.5 9.8 1.5 12c0 3 4.7 5.2 10.5 5.2S22.5 15 22.5 12c0-2.1-2.2-3.8-5.8-4.7M5.9 4 9 7.2 5.9 10"/></svg><span lang="zh-CN" class="zh">原理示意 · 使用合成数据</span><span lang="en" class="en">Illustration · synthetic data</span></span>
         <span class="flat-hint"><span lang="zh-CN" class="zh">点标签读论文</span><span lang="en" class="en">Select a paper</span></span>
@@ -197,7 +197,7 @@
         <a href="https://arxiv.org/abs/2610.12895" target="_blank" rel="noopener noreferrer"><svg class="icon i-paper" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h6"/></svg>arXiv</a>
         <a href="https://arxiv.org/pdf/2610.12895" target="_blank" rel="noopener noreferrer">PDF<svg class="icon i-open" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         <a href="https://github.com/YQChen8/MeshBind" target="_blank" rel="noopener noreferrer"><svg class="icon i-code" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m7 6-6 6 6 6m10-12 6 6-6 6m-4-15-2 18"/></svg><span lang="zh-CN" class="zh">代码</span><span lang="en" class="en">Code</span></a>
-        <a href="#benchmark"><svg class="icon i-play" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path stroke="none" fill="currentColor" d="m10 7.5 6.6 4.5-6.6 4.5Z"/></svg><span lang="zh-CN" class="zh">SFB 视频</span><span lang="en" class="en">SFB video</span></a>
+
       </div>
       <div class="paper-id">
         <span class="ref-info">arXiv · 2610.12895 · 2026</span>
@@ -310,6 +310,6 @@
       <div class="image-box"><img alt=""></div><a class="view-source" target="_blank" rel="noopener noreferrer"><span lang="zh-CN" class="zh">查看论文原文</span><span lang="en" class="en">Open full text</span> <svg class="icon i-open" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
     </dialog>
     <div id="notice" role="status"></div>
-  <script type="module" src="app.js?v=fea6277ace"></script>
+  <script type="module" src="app.js?v=367eef5fbd"></script>
 </body>
 </html>
