@@ -12,11 +12,9 @@ https://github.com/shengjidaguai-china/personal-homepage-skill
 Research figures
 SemanticFlow, Figure 2. https://arxiv.org/abs/2503.14837
 MeshBind, Figures 2 and 6. https://arxiv.org/abs/2610.12895
-SSF-PAN, Figure 2. https://arxiv.org/abs/2501.16754
-BiTrack, Figure 1, Huang et al., displayed from arXiv when available.
-https://arxiv.org/html/2406.18414v2#S1.F1
-CC BY-SA 4.0. https://creativecommons.org/licenses/by-sa/4.0/
-The fallback tracking sketch is an original illustration.
+SSF-PAN, graphical abstract supplied by Yinqi Chen. https://arxiv.org/abs/2501.16754
+BiTrack, graphical abstract supplied by Yinqi Chen. Huang et al. https://arxiv.org/abs/2406.18414
+BiTrack preprint license, CC BY-SA 4.0. https://creativecommons.org/licenses/by-sa/4.0/
 SUScape-Flow Benchmark video. Silent excerpt of the project walkthrough.
 Research figures and video remain the work of the respective authors.
 

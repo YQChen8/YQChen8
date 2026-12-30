@@ -61,22 +61,18 @@ function detail(p,i) {
     </div>
   </div>`;
 }
-function cover(p,i,asset,portable) {
-  const canLoad=p.remoteImage&&!portable;
-  const image=asset(p.image);
-  const credit=p.remoteImage?`<span class="fallback-title">${tx('跟踪示意','Tracking illustration')} · <u>${tx('论文图 1','Paper Fig. 1')}</u></span>`:'';
-  return `<figure class="paper-figure ${p.remoteImage?'with-sketch':''}">
+function cover(p,asset) {
+  const label=p.abstract?tx('图形摘要','Graphical abstract'):'Fig. '+p.figure;
+  const size=p.abstract?' width="'+p.width+'" height="'+p.height+'"':'';
+  return `<figure class="paper-figure${p.abstract?' graphical':''}">
     <button type="button" class="zoom-figure" data-source="${p.id}" aria-haspopup="dialog" data-zh="放大 ${p.name} 图示" data-en="Enlarge ${p.name} figure" aria-label="放大 ${p.name} 图示">
-      <img src="${image}" loading="lazy" decoding="async" alt="${escape(p.caption[1])}" ${canLoad?'data-original="'+p.remoteImage+'"':''}>
+      <img src="${asset(p.image)}" loading="lazy" decoding="async" alt="${escape(p.alt||p.caption[1])}"${size}>
       <span>${icon('zoom',16)}</span>
     </button>
-    <figcaption>${link(p.remoteImage?article(p)+'#S1.F1':article(p),
-      `${credit}<span class="has-original">Fig. ${p.figure} &nbsp; ${pair(p.caption)}</span>${icon('open',13)}`)}
-      ${p.remoteImage?`<small class="has-original">Huang et al. · ${link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}</small>`:''}
-    </figcaption>
+    <figcaption>${link(article(p),label+' &nbsp;·&nbsp; '+pair(p.caption)+icon('open',13))}</figcaption>
   </figure>`;
 }
-function paper(p,i,asset,portable) {
+function paper(p,i,asset) {
   const cite=p.doi?'DOI '+p.doi:'arXiv '+p.ref;
   const extra=p.id==='ssf-pan'?link('https://github.com/YQChen8/SSF-SLAM',tx('SSF-SLAM 定位代码','SSF-SLAM odometry')+icon('open',13)):'';
   return `<article id="${p.id}" data-index="${i}" data-category="${p.doi?'published':'preprint'}">
@@ -96,7 +92,7 @@ function paper(p,i,asset,portable) {
         <button type="button" class="copy-id" data-identifier="${p.doi||'arXiv:'+p.ref}" title="${cite}">${icon('copy',14)}${tx(p.doi?'复制 DOI':'复制编号',p.doi?'Copy DOI':'Copy ID')}</button>
       </div>
     </div>
-    ${cover(p,i,asset,portable)}
+    ${cover(p,asset)}
     ${p.id==='meshbind'?benchmark(asset):''}
   </article>`;
 }
@@ -181,7 +177,7 @@ export function body(asset,portable) {
               ${[['all','全部','All'],['published','已发表','Published'],['preprint','预印本','Preprint']].map(([k,z,e],i)=>`<button type="button" data-filter="${k}" aria-pressed="${i===0}">${tx(z,e)}</button>`).join('')}
             </div>
           </div>
-          ${papers.map((p,i)=>paper(p,i,asset,portable)).join('\n')}
+          ${papers.map((p,i)=>paper(p,i,asset)).join('\n')}
         </section>
         <section id="about" aria-labelledby="about-title">
           <h2 id="about-title">${tx('教育与经历','Background','about-title')}</h2>

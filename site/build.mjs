@@ -16,7 +16,7 @@ const asset=name=>{
   const file=resolve(docs,'assets',name);
   if(!existsSync(file))throw Error('Missing asset '+name);
   const src='assets/'+name;
-  if(!isFile)return (['researcher.glb','model.png'].includes(name)||name.startsWith('tour/'))?src+'?v='+hash(readFileSync(file)):src;
+  if(!isFile)return (['researcher.glb','model.png','ssf-pan.png','bitrack.png'].includes(name)||name.startsWith('tour/'))?src+'?v='+hash(readFileSync(file)):src;
   return 'data:'+mime[name.split('.').at(-1)]+';base64,'+readFileSync(file).toString('base64');
 };
 mkdirSync(docs,{recursive:true});

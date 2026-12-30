@@ -63,7 +63,14 @@ export function connectPatrol(hero){
   }).observe(model);
   document.addEventListener('visibilitychange',resume);
   new MutationObserver(()=>{
-    if(rig)setFallback(model.dataset.rendered!=='true');
+    if(!rig)return;
+    const ready=model.dataset.rendered==='true';
+    hero.dataset.interactive=String(ready);
+    const canvas=model.querySelector('canvas');
+    canvas.tabIndex=ready?0:-1;
+    if(ready)canvas.removeAttribute('aria-hidden');
+    else canvas.setAttribute('aria-hidden','true');
+    setFallback(!ready);
   }).observe(model,{attributes:true,attributeFilter:['data-rendered']});
 
   return {

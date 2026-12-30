@@ -50,6 +50,22 @@ test('SFB belongs to MeshBind and appears before the next publication',()=>{
   assert.equal((html.match(/class="watch"/g)||[]).length,1);
 });
 
+test('SSF-PAN and BiTrack use the local graphical abstracts at their original resolution',()=>{
+  assert.doesNotMatch(html,/data-original=|with-sketch|\/intro\.png/);
+  assert.equal((html.match(/class="paper-figure graphical"/g)||[]).length,2);
+  for(const [id,width,height] of [['ssf-pan',2914,1612],['bitrack',1903,1066]]){
+    const section=articles.get(id);
+    const figure=section.match(/<figure[\s\S]*?<\/figure>/)[0];
+    assert.match(figure,/图形摘要/);
+    assert.match(figure,/Graphical abstract/);
+    assert.doesNotMatch(figure,/Fig\.\s*\d/);
+    assert.ok(figure.includes('src="assets/'+id+'.png?v='));
+    assert.ok(figure.includes('width="'+width+'" height="'+height+'"'));
+    const abstract=readFileSync(resolve(docs,'assets/'+id+'.png'));
+    assert.deepEqual([abstract.readUInt32BE(16),abstract.readUInt32BE(20)],[width,height]);
+  }
+});
+
 test('The introduction groups four research areas and points to papers',()=>{
   const bio=html.match(/<div class="bio">[\s\S]*?<\/div>\s*<\/div>\s*<div class="signature"/)[0];
   for (const area of ['3D Vision','Embodied AI','Autonomous Driving','World Models'])assert.ok(bio.includes(area));

@@ -33,8 +33,9 @@ export const papers = [
     question:['车辆怎样在车流中定位？','How does a car localize in traffic?'],
     summary:['自车和周围车辆都在运动。我们交替修正场景流和运动分割，用静态点估计自车位姿，把动态障碍物交给规划器，并在 CARLA 中测试导航。',
       'The sensor moves along with the car. We refine scene flow and motion segmentation together, use static points for odometry and pass moving obstacles to the planner in CARLA.'],
-    image:'ssf-pan.png',figure:2,
-    caption:['静态点用于定位，动态点用于避障','Two paths from perception to navigation'],
+    image:'ssf-pan.png',abstract:true,width:2914,height:1612,
+    caption:['语义场景流与闭环导航','From semantic scene flow to navigation'],
+    alt:'LiDAR scene flow separates obstacles from the background and feeds the ROS and CARLA navigation loop.',
     ref:'2501.16754',version:1,doi:'10.1109/LRA.2025.3619749',
     repo:'YQChen8/SSF-PAN'
   },
@@ -46,8 +47,9 @@ export const papers = [
     question:['遮挡前后还是同一辆车吗？','Is it the same car after occlusion?'],
     summary:['在离线跟踪中，后面的画面也能提供线索。我们融合相机与激光雷达的检测结果，沿时间正反两个方向跟踪目标，再把断开的三维轨迹重新连接起来。',
       'Offline tracking can use what happened next. We combine camera and LiDAR detections, track objects forward and backward in time, and reconnect fragments of the same 3D trajectory.'],
-    image:'bitrack.png',figure:1,remoteImage:'https://arxiv.org/html/2406.18414v2/intro.png',
+    image:'bitrack.png',abstract:true,width:1903,height:1066,
     caption:['双向跟踪与轨迹优化','Bidirectional tracking and trajectory refinement'],
+    alt:'BiTrack combines camera and LiDAR detections, links forward and backward tracks and refines fragmented 3D trajectories.',
     ref:'2406.18414',version:2,doi:'10.1109/ICRA55743.2025.11128796',
     repo:'Kemo-Huang/BiTrack'
   }

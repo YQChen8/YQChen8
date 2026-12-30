@@ -192,7 +192,7 @@ for(const btn of all('.zoom-figure')){
   btn.onclick=()=>{
     const fig=btn.closest('figure'),name=one('h3',fig.closest('article')).textContent;
     const src=one('img',fig).src;
-    const label=one('figcaption a',fig).innerText;
+    const label=fig.classList.contains('graphical')?(cn()?'图形摘要':'Graphical abstract'):one('figcaption a',fig).innerText;
     showFigure(src,name+' · '+label,one('figcaption a',fig).href);
   };
 }
@@ -215,22 +215,6 @@ one('.watch').onclick=async ()=>{
 };
 video.addEventListener('play',()=>player.classList.add('started'));
 video.addEventListener('ended',()=>player.classList.remove('started'));
-for(const img of all('[data-original]')){
-  // Keep the illustrated tracking example if the external figure is unavailable.
-  const io=new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting)return;
-    io.disconnect();
-    const original=new Image();
-    original.referrerPolicy='no-referrer';
-    original.onload=()=>{
-      if(original.naturalWidth<60)return;
-      img.src=img.dataset.original;
-      img.closest('figure').classList.remove('with-sketch');
-    };
-    original.src=img.dataset.original;
-  },{rootMargin:'250px'});
-  io.observe(img);
-}
 one('.edit')?.addEventListener('click',()=>window.HtmlTools?.setActive(!window.HtmlTools.active));
 document.addEventListener('html:before-export',({detail:{clone}})=>{
   clone.querySelector('#viewer').removeAttribute('open');

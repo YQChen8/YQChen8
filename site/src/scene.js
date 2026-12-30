@@ -35,7 +35,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const focus=V(0,0,0),normal=V(0,0,0);
   let pose=[...overview],goal=[...overview],last=0,raf=0;
-  let visible=true,drag=null,inertia=0,stopped=staticFrame,sec=0,studyTime=0;
+  let visible=true,contextLost=false,drag=null,inertia=0,stopped=staticFrame,sec=0,studyTime=0;
   let width=0,height=0,selected='';
   let gazeX=0,gazeY=0,aimX=0,aimY=0;
   let greet=-10;
@@ -48,6 +48,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   canvas.addEventListener('pointermove',look);
   canvas.addEventListener('pointerleave',()=>{aimX=0;aimY=0});
   function resize(){
+    if(contextLost)return;
     const bounds=host.getBoundingClientRect();
     if(!bounds.width || !bounds.height)return;
     width=bounds.width;height=bounds.height;
@@ -58,6 +59,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     draw(performance.now(),true);
   }
   function draw(t,force=false){
+    if(contextLost)return;
     // The demonstration is foreground content. Reduced motion locks the
     // camera and removes incidental movement while the robot keeps going.
     const playing=!stopped&&!selected;
@@ -125,10 +127,10 @@ export async function stage(host,update=()=>{},staticFrame=false) {
       update(projected,selected,width,height);
     }
     if(host.dataset.rendered!=='true')host.dataset.rendered='true';
-    if(playing||(!jump)||changing||Math.abs(inertia)>.001&&!jump)request();
+    if(playing||!jump||changing)request();
   }
   function request(){
-    if(!visible || document.hidden || raf || staticFrame)return;
+    if(contextLost || !visible || document.hidden || raf || staticFrame)return;
     raf=requestAnimationFrame(t=>{raf=0;draw(t)});
   }
   function select(id=''){
@@ -183,8 +185,20 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     else if(e.key==='Enter'){e.preventDefault();if(!selected)greet=sec;request()}
     else if(e.key==='Home'){e.preventDefault();select(selected)}
   });
-  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();visible=false;host.dataset.rendered='false'});
-  canvas.addEventListener('webglcontextrestored',()=>{visible=true;resize();request()});
+  canvas.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();
+    // A pending draw would mark the canvas ready and hide the fallback.
+    contextLost=true;
+    cancelAnimationFrame(raf);
+    raf=0;last=0;
+    host.dataset.rendered='false';
+  });
+  canvas.addEventListener('webglcontextrestored',()=>{
+    contextLost=false;
+    last=0;
+    resize();
+    request();
+  });
   new ResizeObserver(resize).observe(host);
   new IntersectionObserver(([entry])=>{
     if(visible!==entry.isIntersecting)last=0;

@@ -30,7 +30,7 @@ Open [localhost](http://127.0.0.1:8000/). Use `?lang=en` or `?lang=zh-CN` to sel
 - The model in [researcher.glb](../docs/assets/researcher.glb) includes separate left and right lids with three shape keys per side. [blink.mjs](src/blink.mjs) interpolates the lid positions for a blink and a wink.
 - [figure.js](src/figure.js) plays the Patrol clip from the combined GLB. [sensing.js](src/sensing.js) draws the route from the wheelbase animation and adds illustrative range measurements.
 - [controls.js](src/controls.js) runs the same timeline for WebGL and the [eight WebP sheets](../docs/assets/tour/) with 198 frames at nine frames per second. Regenerate those images after changing the animation.
-- Keep the model, fonts, paper figures and tour in [docs/assets](../docs/assets/). The build reads those files directly. A local illustration stands in for the BiTrack figure when arXiv is unavailable.
+- Keep the model, fonts, paper figures and tour in [docs/assets](../docs/assets/). The build reads those files directly. SSF-PAN and BiTrack use the supplied full-resolution graphical abstracts. The white figure surface keeps transparent labels readable in either theme. Both the live site and the portable edition use local PNGs.
 - Commit the source and rebuilt [docs](../docs/) together. GitHub Pages serves `main` from `/docs`.
 
 The interactive studies illustrate the methods. See the linked papers for experimental results. [Credits and licenses](../docs/assets/NOTICE.txt) identify the media, fonts and dependencies. The layout workflow uses [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy.
