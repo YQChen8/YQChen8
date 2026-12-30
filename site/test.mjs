@@ -31,6 +31,14 @@ test('Each publication has one section, a study, a figure, a paper and its code'
   }
 });
 
+test('Inference weights and the annotation editor belong to the corresponding papers', () => {
+  for (const [id,path] of [['semanticflow','SemanticFlow/releases/tag/av2-v2-e17'],['meshbind','SF-Studio']]) {
+    const url='https://github.com/YQChen8/'+path;
+    assert.ok(articles.get(id).includes(url+'"'));
+    assert.equal(sections.filter(([,slug,text])=>slug!==id && text.includes(url)).length,0);
+  }
+});
+
 test('SSF-PAN links to the main implementation and its companion odometry experiment', () => {
   const pan = papers.find(p => p.id === 'ssf-pan');
   assert.equal(pan.repo, 'YQChen8/SSF-PAN');

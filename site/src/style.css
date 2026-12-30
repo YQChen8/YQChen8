@@ -37,6 +37,7 @@ img,video{max-width:100%;display:block}
 svg{display:inline-block}
 .wrap{width:min(1200px,88%);margin:0 auto}
 .skip{position:fixed;top:-100px;left:20px;z-index:99;padding:8px 12px;background:var(--ink);color:var(--paper)}
+.skip:not(:focus){clip-path:inset(50%);pointer-events:none}
 .skip:focus{top:14px}
 header,.mark,nav,nav a,.options,.tool,.quiet,.action,.ctas,.overline,.stepper,.back,.tag,.model-control,.rotate-hint,.section-head,.filters,.pub-links,.pub-links a,.metadata,.copy-id,.paper-id,.bench-links,.bench-links a,.show-comparison,footer,footer>div,footer a,.viewer-head,.view-source{display:flex;align-items:center}
 header{height:87px;border-bottom:1px solid var(--line);gap:33px}

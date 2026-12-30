@@ -74,7 +74,12 @@ function cover(p,asset) {
 }
 function paper(p,i,asset) {
   const cite=p.doi?'DOI '+p.doi:'arXiv '+p.ref;
-  const extra=p.id==='ssf-pan'?link('https://github.com/YQChen8/SSF-SLAM',tx('SSF-SLAM 定位代码','SSF-SLAM odometry')+icon('open',13)):'';
+  const resource={
+    semanticflow:['SemanticFlow/releases/tag/av2-v2-e17','AV2 权重','AV2 weights'],
+    meshbind:['SF-Studio','SF-Studio 标注工具','SF-Studio editor'],
+    'ssf-pan':['SSF-SLAM','SSF-SLAM 定位代码','SSF-SLAM odometry']
+  }[p.id];
+  const extra=resource?link('https://github.com/YQChen8/'+resource[0],tx(resource[1],resource[2])+icon('open',13)):'';
   return `<article id="${p.id}" data-index="${i}" data-category="${p.doi?'published':'preprint'}">
     <div class="publication">
       <div class="metadata"><span>${num(i)}</span><strong>${p.venue}</strong> <span>${pair(p.role)}</span></div>

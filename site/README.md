@@ -6,7 +6,7 @@ A wheeled humanoid steers around a cone, ducks under a low bar and waves to the 
 
 [Open the demonstration](https://yqchen8.github.io/YQChen8/?lang=en#embodied) to land on the same animation. Drag or use the arrow keys to rotate, press Home to reset the camera, and tap the scene or press Enter to greet the researcher. The course and sensor traces illustrate whole-body obstacle avoidance.
 
-Choose a paper label to explore its idea in 3D. Each publication links to its paper, figure and code. The [31-second SFB video](https://yqchen8.github.io/YQChen8/?lang=en#benchmark) appears directly below MeshBind, together with benchmark statistics and the flow comparison.
+Choose a paper label to explore its idea in 3D. Each publication links to its paper, figure and code. SemanticFlow also links to the [AV2 v2 inference weights](https://github.com/YQChen8/SemanticFlow/releases/tag/av2-v2-e17). MeshBind links to the [SF-Studio editor](https://github.com/YQChen8/SF-Studio). The [31-second SFB video](https://yqchen8.github.io/YQChen8/?lang=en#benchmark) appears directly below MeshBind, together with benchmark statistics and the flow comparison.
 
 ## Local development
 

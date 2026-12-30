@@ -147,6 +147,10 @@
   .viewer-head{font-size:13px;line-height:1.5}
   .image-box{max-height:calc(89dvh - 145px)}
 }
+@media(max-width:399px){
+  .pub-links:has(>a:nth-child(4)){display:grid;grid-template-columns:max-content 1fr;column-gap:24px;justify-items:start}
+  .pub-links:has(>a:nth-child(4)) a{min-height:40px}
+}
 @media(max-width:375px){
   .wrap{width:calc(100% - 32px)}
   header{gap:9px}
