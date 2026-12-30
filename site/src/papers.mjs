@@ -55,12 +55,29 @@ export const papers = [
   }
 ];
 
+export const industry=[
+  { id: 'robotics', time:['感知与导航','Robot navigation'], title:['某具身智能公司','An embodied AI company'],
+    text:['我负责轮式人形机器人的多传感器融合与激光雷达导航避障。车身轮廓相对固定，人形机器人占用的空间却随肢体姿态变化。转身过窄门时，底盘能通过，手肘仍可能碰到门框。我需要沿着路径检查肩、肘和躯干与障碍物之间的距离。',
+      'I work on sensor fusion and LiDAR-based navigation for wheeled humanoids. A car’s outline stays fairly constant, but a robot’s reach changes with its pose. As the base turns through a doorway, an elbow can still clip the frame. I check clearance around the shoulders, elbows and torso along the path.'] },
+  { id: 'huawei', time:['2019 年 7–10 月','Jul – Oct 2019'], title:['华为技术有限公司 · 云核心','Huawei · Cloud Core Network'],
+    text:['在东莞担任通用软件开发实习生，参与通信核心业务模块的 Java 开发与调试。',
+      'As a software engineering intern in Dongguan, I implemented and debugged core telecom features in Java.'] }
+];
+
 export const experience=[
-  { time:['2022 至今','2022 – present'], title:['南方科技大学 · 计算机科学与技术博士在读','PhD student in Computer Science · SUSTech'],
-    text:['研究三维场景流、自动驾驶感知与动态场景的四维重建。','Research on 3D scene flow, perception for autonomous driving and 4D reconstruction of dynamic scenes.'] },
-  { time:['产业经历','Industry'], title:['某具身智能公司','An embodied AI company'] },
-  { time:['2023 至今','2023 – present'], title:['南方科技大学 · 实验室工程师','Laboratory engineer · SUSTech'],
-    text:['为跨学科研究团队开发科研智能体和文档检索工具。','I build research agents and document retrieval tools for interdisciplinary teams.'] },
-  { time:'2016 – 2020', title:['南方科技大学 · 计算机科学与技术学士','Bachelor’s degree in Computer Science · SUSTech'],
-    text:['2019 年参加新加坡国立大学机器人与深度学习暑期项目。','In 2019 I joined a summer program in tele-robotics and deep learning at the National University of Singapore.'] }
+  { id: 'phd', time:['2022 至今','2022 – present'], title:['南方科技大学 · 计算机科学与技术博士在读','PhD student in Computer Science · SUSTech'],
+    text:['研究自动驾驶中的三维场景流和动态场景重建，关注如何从连续点云中估计车辆与行人的运动。',
+      'I study 3D scene flow and dynamic scene reconstruction for autonomous driving, estimating how vehicles and pedestrians move across successive LiDAR scans.'] },
+  { id: 'lab', time:['2023 至今','2023 – present'], title:['南方科技大学 · 实验室工程师','Laboratory engineer · SUSTech'],
+    text:['在全球城市文明典范研究院开发和部署科研智能体，维护信息化平台，为至少五个研究团队提供技术支持。',
+      'I build and deploy AI agents for research, maintain the institute’s computing platform and support at least five research teams.'] },
+  { id: 'ascend', time:['2022 年 8–10 月','Aug – Oct 2022'], title:['自主巡视机器人 · 华为昇腾平台','Autonomous patrol robot · Huawei Ascend'],
+    text:['参与设计一台能检测排队间距并在人群过密时发出提醒的巡视机器人。我开发了图形界面，并完成前后端联调。',
+      'I helped design a patrol robot that monitored spacing in queues and warned people when they stood too close together. I built its graphical interface and tested it with the backend.'] },
+  { id: 'advising', time:['2020 – 2022','2020 – 2022'], title:['南方科技大学 · 毕业年级辅导员','Student advisor · SUSTech'],
+    text:['为两百多名毕业年级学生提供日常支持，指导四个学生组织。',
+      'I advised more than 200 students in their final year and worked with four student organizations.'] },
+  { id: 'bachelors', time:['2016 – 2020','2016 – 2020'], title:['南方科技大学 · 计算机科学与技术学士','Bachelor’s degree in Computer Science · SUSTech'],
+    text:['2019 年参加新加坡国立大学远程机器人与深度学习暑期项目。',
+      'In 2019 I joined a summer program in tele-robotics and deep learning at the National University of Singapore.'] }
 ];

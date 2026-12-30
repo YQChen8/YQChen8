@@ -34,7 +34,7 @@
   .title{font-size:18px}
   article{grid-template-columns:1.17fr 1fr;gap:26px}
   .benchmark{padding:32px}
-  #about{grid-template-columns:27% 71%}
+  .experience-block{grid-template-columns:27% 71%}
   #about li{grid-template-columns:26% 74%}
 }
 @media(max-width:830px){
@@ -66,7 +66,7 @@
   .benchmark em:before{content:" "}
   .benchmark dl{gap:44px;margin:15px 0 10px}
   .movie{margin-top:20px}
-  #about{display:block;padding:38px 0 45px}
+  .experience-block{display:block;padding:38px 0 45px}
   #about ol{margin-top:25px}
   #about li{grid-template-columns:25% 75%}
   #about h3{font-size:17px}
@@ -136,7 +136,7 @@
   dd{font-size:12px}
   .movie{margin-top:14px}
   .watch .i-resume{width:22px;height:22px;padding:10px}
-  #about{padding:31px 0 19px}
+  .experience-block{padding:31px 0 19px}
   #about li{display:block;padding:18px 0}
   #about h3{margin-top:3px;font-size:16px}
   #about p{margin-top:5px;font-size:14px}
@@ -195,7 +195,7 @@
   .hero .bio[hidden]{display:block!important}
   .close-up{display:none}
   .paper-figure{max-width:320px}
-  article,#about,.benchmark{break-inside:avoid}
+  article,#about li,.benchmark{break-inside:avoid}
   article{padding:23px 0}
   .benchmark{background:white;color:var(--ink);border:1px solid #333}
   .benchmark *{color:#182e31!important}

@@ -25,7 +25,7 @@ Open [localhost](http://127.0.0.1:8000/). Use `?lang=en` or `?lang=zh-CN` to sel
 
 ## Updating the site
 
-- Edit paper records and the timeline in [papers.mjs](src/papers.mjs). Each stable identifier links a paper to its section and illustration. SSF-SLAM provides odometry for the SSF-PAN experiments.
+- Edit papers and the bilingual `industry` and `experience` entries in [papers.mjs](src/papers.mjs). Use `#about` for the full list, `#industry` for roles and `#education` for education and projects. Each stable identifier links a paper to its section and illustration. SSF-SLAM provides odometry for the SSF-PAN experiments.
 - Edit the bilingual layout in [view.mjs](src/view.mjs) and the interactive scenes in [scene.js](src/scene.js) and [studies.js](src/studies.js).
 - The model in [researcher.glb](../docs/assets/researcher.glb) includes separate left and right lids with three shape keys per side. [blink.mjs](src/blink.mjs) interpolates the lid positions for a blink and a wink.
 - [figure.js](src/figure.js) plays the Patrol clip from the combined GLB. [sensing.js](src/sensing.js) draws the route from the wheelbase animation and adds illustrative range measurements.

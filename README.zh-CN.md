@@ -13,7 +13,7 @@
 
 [**三维学术主页 ↗**](https://yqchen8.github.io/YQChen8/?lang=zh-CN) &nbsp; · &nbsp; [English](./README.md)
 
-我是**陈胤淇**，[南方科技大学计算机科学与工程系](https://cse.sustech.edu.cn/)博士生。我研究自动驾驶中的**三维场景流**和**世界模型**，用激光雷达点云分析车辆转弯、行人摆臂等运动。在[**具身智能**](https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied)方向，我研究轮式人形机器人的融合导航与全身避障。
+我是**陈胤淇**，[南方科技大学计算机科学与工程系](https://cse.sustech.edu.cn/)博士生。我研究自动驾驶中的**三维场景流**和**世界模型**，用激光雷达点云分析车辆转弯、行人摆臂等运动。在[**具身智能**](https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied)方向，我做轮式人形机器人的感知融合与激光雷达导航避障。
 
 ## 代表论文与预印本
 
@@ -51,13 +51,17 @@
   结合相机与激光雷达，前后双向跟踪，补全因遮挡而中断的轨迹。<br clear="left">
 </p>
 
-## 具身智能
+## 产业经历
 
 <p>
   <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/tour/clearance.webp"><img align="left" width="17%" src="./assets/navigation.webp" alt="研究员和轮式人形机器人在同一座微缩场景中演示避障"></picture></a>
   <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><strong>轮子能过去，头和手呢？</strong></a><br>
-  轮式人形机器人先绕开锥桶，再收拢双臂、降低躯干，从横杆下通过。<br>
+  <strong>某具身智能公司</strong> · 感知融合与激光雷达导航避障。轮式人形机器人转身或收臂时，头和手肘需要的通行空间也会改变。<br>
   <sub>首页自动循环演示，每次往返 22 秒。</sub><br clear="left">
 </p>
+
+**华为技术有限公司 · 云核心**　2019 年 7–10 月，我在东莞担任通用软件开发实习生，参与通信核心业务模块的 Java 开发与调试。
+
+[查看产业经历、教育与项目 ↗](https://yqchen8.github.io/YQChen8/?lang=zh-CN#about)
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

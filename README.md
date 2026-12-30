@@ -13,7 +13,7 @@
 
 [**3D homepage ↗**](https://yqchen8.github.io/YQChen8/?lang=en) &nbsp; · &nbsp; [中文版](./README.zh-CN.md)
 
-I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). I study **3D scene flow** and **world models** for autonomous driving. I use LiDAR to track motion, from a turning car to a pedestrian’s swinging arm. My [**embodied AI**](https://yqchen8.github.io/YQChen8/?lang=en#embodied) research explores how wheeled humanoids combine sensor observations to plan a path and avoid obstacles with their whole body.
+I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). I study **3D scene flow** and **world models** for autonomous driving. I use LiDAR to track motion, from a turning car to a pedestrian’s swinging arm. My [**embodied AI**](https://yqchen8.github.io/YQChen8/?lang=en#embodied) work focuses on sensor fusion and LiDAR navigation for wheeled humanoids.
 
 ## Selected papers and preprints
 
@@ -51,13 +51,17 @@ I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse
   We track objects in both directions to bridge gaps caused by occlusion.<br clear="left">
 </p>
 
-## Embodied AI
+## Industry experience
 
 <p>
   <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/tour/clearance.webp"><img align="left" width="17%" src="./assets/navigation.webp" alt="A wheeled humanoid navigating around obstacles beside a miniature researcher"></picture></a>
   <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><strong>How does a wheeled humanoid get under a low bar?</strong></a><br>
-  Watch the wheels steer around a cone and the torso lower to clear the bar.<br>
+  At <strong>an embodied AI company</strong>, I work on sensor fusion and LiDAR navigation. I check how much room the robot’s head and elbows need as it turns or folds its arms.<br>
   <sub>The 22-second animation loops on the homepage.</sub><br clear="left">
 </p>
+
+**Huawei · Cloud Core Network**　As a software engineering intern in Dongguan from July to October 2019, I implemented and debugged core telecom features in Java.
+
+[Industry experience, education and projects ↗](https://yqchen8.github.io/YQChen8/?lang=en#about)
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

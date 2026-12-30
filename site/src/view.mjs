@@ -1,4 +1,4 @@
-import { papers, experience } from './papers.mjs';
+import { papers, industry, experience } from './papers.mjs';
 
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pair=([zh,en],id='')=>[['zh-CN',zh],['en',en]].map(([code,text])=>
@@ -102,6 +102,13 @@ function paper(p,i,asset) {
   </article>`;
 }
 
+function entries(items) {
+  return `<ol>${items.map(({id,time,title,text})=>`<li id="${id}">
+    <span class="when">${pair(time)}</span>
+    <div><h3>${pair(title,'about-'+id+'-title')}</h3><p>${pair(text,'about-'+id+'-text')}</p></div>
+  </li>`).join('')}</ol>`;
+}
+
 function introduction(asset){
   return `<section class="hero" aria-labelledby="name" id="intro">
     <div class="copy">
@@ -109,7 +116,7 @@ function introduction(asset){
         <div class="overline fields" lang="en"><div><span>3D Vision <i>/</i> Embodied AI</span><span>Autonomous Driving <i>/</i> World Models</span></div></div>
         <div class="signature"><h1 id="name">${tx('陈胤淇','Yinqi Chen','bio-heading')}</h1><span class="alternate">${tx('Yinqi Chen','陈胤淇','bio-second')}</span></div>
         <p class="position">${tx('南方科技大学计算机科学与工程系博士生','PhD student in Computer Science at SUSTech','bio-position')}</p>
-        <p class="statement">${tx('我研究自动驾驶中的三维场景流与世界模型，关注车辆和行人如何运动。我也在探索轮式人形机器人的融合导航与全身避障。','I study 3D scene flow and world models for autonomous driving, with a focus on how vehicles and pedestrians move. I also explore sensor fusion and whole-body obstacle avoidance for wheeled humanoids.','bio-intro')}</p>
+        <p class="statement">${tx('我研究自动驾驶中的三维场景流与世界模型，关注车辆和行人如何运动。我也做轮式人形机器人的感知融合、激光雷达导航与全身避障。','I study 3D scene flow and world models for autonomous driving, with a focus on how vehicles and pedestrians move. I also work on sensor fusion, LiDAR navigation and whole-body obstacle avoidance for wheeled humanoids.','bio-intro')}</p>
         <div class="ctas">
           <a href="#papers" class="action">${tx('阅读论文','Explore papers')}${icon('down',16)}</a>
         </div>
@@ -163,7 +170,7 @@ function benchmark(asset){
 export function body(asset,portable) {
   const nav=`<nav data-zh="主导航" data-en="Main navigation" aria-label="主导航">
       <a href="#papers">${tx('论文','Papers')}</a>
-      <a href="#about">${tx('经历','About')}</a>
+      <a href="#about">${tx('经历','Experience')}</a>
       ${link('https://github.com/YQChen8','GitHub'+icon('open',14))}
     </nav>`;
   return `<body id="top"><a class="skip" href="#papers">${tx('跳到论文','Skip to papers')}</a>
@@ -184,11 +191,16 @@ export function body(asset,portable) {
           </div>
           ${papers.map((p,i)=>paper(p,i,asset)).join('\n')}
         </section>
-        <section id="about" aria-labelledby="about-title">
-          <h2 id="about-title">${tx('教育与经历','Background','about-title')}</h2>
-          <ol>${experience.map((entry,i)=>`<li><span class="when">${Array.isArray(entry.time)?pair(entry.time):entry.time+(!entry.time.endsWith('–')?'':' '+tx('至今','present'))}</span>
-            <div><h3>${pair(entry.title,'about-'+i+'-title')}</h3>${entry.text?' <p>'+pair(entry.text,'about-'+i+'-text')+'</p>':''}</div></li>`).join('')}</ol>
-        </section>
+        <div id="about">
+          <section id="industry" class="experience-block" aria-labelledby="industry-title">
+            <h2 id="industry-title">${tx('产业经历','Industry','industry-title')}</h2>
+            ${entries(industry)}
+          </section>
+          <section id="education" class="experience-block" aria-labelledby="about-title">
+            <h2 id="about-title">${tx('教育与实践','Education & projects','about-title')}</h2>
+            ${entries(experience)}
+          </section>
+        </div>
       </main>
       <footer><span>Yinqi Chen &nbsp; · &nbsp; SUSTech</span>
         <div>${portable?button('edit','编辑文字','Edit text','pencil'):link('assets/NOTICE.txt',tx('鸣谢','Credits'))}
