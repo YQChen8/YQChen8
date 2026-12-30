@@ -79,7 +79,7 @@ function cover(p,i,asset,portable) {
 function paper(p,i,asset,portable) {
   const cite=p.doi?'DOI '+p.doi:'arXiv '+p.ref;
   const extra=p.id==='ssf-pan'?link('https://github.com/YQChen8/SSF-SLAM',tx('SSF-SLAM 定位代码','SSF-SLAM odometry')+icon('open',13)):
-    p.id==='meshbind'?`<a href="#benchmark">${icon('play',17)}${tx('演示','Demo')}</a>`:'';
+    p.id==='meshbind'?`<a href="#benchmark">${icon('play',17)}${tx('SFB 视频','SFB video')}</a>`:'';
   return `<article id="${p.id}" data-index="${i}" data-category="${p.doi?'published':'preprint'}">
     <div class="publication">
       <div class="metadata"><span>${num(i)}</span><strong>${p.venue}</strong> <span>${pair(p.role)}</span></div>
@@ -98,6 +98,7 @@ function paper(p,i,asset,portable) {
       </div>
     </div>
     ${cover(p,i,asset,portable)}
+    ${p.id==='meshbind'?benchmark(asset):''}
   </article>`;
 }
 
@@ -112,7 +113,7 @@ function introduction(asset){
         <p class="statement">${tx('我研究三维场景流，用激光雷达点云追踪车辆和行人的运动。最近，我也在探索轮式人形机器人的融合导航与全身避障。','I use 3D scene flow to track vehicles and pedestrians in LiDAR scans. I also study sensor fusion for navigation and whole-body obstacle avoidance in wheeled humanoids.','bio-intro')}</p>
         <div class="ctas">
           <a href="#papers" class="action">${tx('阅读论文','Explore papers')}${icon('down',16)}</a>
-          <a href="#benchmark" class="quiet">${icon('play',21)}${tx('研究演示','Watch demo')} <span>0:31</span></a>
+          <a href="#benchmark" class="quiet">${icon('play',21)}${tx('SFB 视频','SFB video')} <span>0:31</span></a>
         </div>
       </div>
       ${papers.map(detail).join('\n')}
@@ -126,16 +127,16 @@ function introduction(asset){
           ${papers.map(p=>`<img class="plate" data-plate="${p.id}" src="${asset(p.id+'-study.webp')}" alt="${p.name} · synthetic 3D illustration" width="1300" height="1220" loading="lazy" hidden>`).join('')}
           <img class="plate navigation-still" data-plate="embodied" src="${asset('tour/clearance.webp')}" loading="lazy" alt="The researcher watches a wheeled robot lower its torso to pass under a bar." width="1300" height="1220" hidden>
           <div class="reel" hidden role="img" aria-label="轮式机器人绕开锥桶，收臂降低上身通过限高杆" data-zh="轮式机器人绕开锥桶，收臂降低上身通过限高杆" data-en="A wheeled robot goes around a cone, folds its arms and lowers its torso to pass under a bar.">
-            ${[0,1,2,3].map(n=>`<img alt="" data-frame="${n}" data-src="${asset('tour/'+n+'.webp')}" width="2600" height="2440" hidden>`).join('')}
+            ${[0,1,2,3,4,5,6,7].map(n=>`<img alt="" data-frame="${n}" data-src="${asset('tour/'+n+'.webp')}" width="2600" height="2440" hidden>`).join('')}
           </div>
-          <canvas data-model="${asset('researcher.glb')}" tabindex="0" role="img" aria-label="可旋转的研究员模型" data-zh="研究员和轮式人形机器人。点机器人观看避障，方向键旋转，回车打招呼，Home 复位。" data-en="Researcher with a wheeled humanoid. Select the robot to watch it navigate. Use arrow keys to rotate, Enter to wave and Home to reset."></canvas>
+          <canvas data-model="${asset('researcher.glb')}" tabindex="0" role="img" aria-label="可旋转的研究员模型" data-zh="研究员和轮式人形机器人。自动演示避障。点机器人查看分解动作，方向键旋转，回车打招呼，Home 复位。" data-en="Researcher with a wheeled humanoid. The robot navigates automatically. Select it to inspect each movement. Use arrow keys to rotate, Enter to wave and Home to reset."></canvas>
         </div>
         <button type="button" class="detail-camera" aria-pressed="false" hidden>${icon('zoom',15)}<span class="near">${tx('近看','Follow')}</span><span class="wide" hidden>${tx('全景','Full view')}</span></button>
         <svg class="leaders" aria-hidden="true" width="100%" height="100%">${papers.map(p=>`<g data-leader="${p.id}"><path/><circle r="4.4"/></g>`).join('')}</svg>
         <div class="tags">${papers.map((p,i)=>`<button type="button" class="tag tag-${p.id}" data-choose="${p.id}" aria-pressed="false"><span>${num(i)}</span>${p.name}</button>`).join('')}</div>
       </div>
       <div class="model-control">
-        <button class="tour-launch" aria-controls="navigation" type="button">${icon('play',18)}${tx('看机器人避障','Robot demo')}</button>
+        <button class="tour-launch" aria-controls="navigation" type="button">${icon('play',18)}${tx('动作分解','Step through')}</button>
         <span class="rotate-hint">${icon('rotate',20)}${tx('拖动旋转','Drag to rotate')}</span>
         <span class="study-hint">${icon('rotate',20)}${tx('原理示意 · 使用合成数据','Illustration · synthetic data')}</span>
         <span class="flat-hint">${tx('点标签读论文','Select a paper')}</span>
@@ -177,7 +178,7 @@ function benchmark(asset){
   return `<section class="benchmark" id="benchmark" aria-labelledby="bench-title">
     <div class="bench-copy">
       <div class="overline">MESHBIND &nbsp; / &nbsp; SFB</div>
-      <h2 id="bench-title">SUScape-Flow<br><em>Benchmark</em></h2>
+      <h4 class="bench-heading" id="bench-title">SUScape-Flow<br><em>Benchmark</em></h4>
       <p>${tx('非刚性目标只占测试集有效点的 0.45%。平均误差很容易掩盖手和脚的运动偏差。为此，我们分别统计刚性、半刚性和非刚性三组的端点误差。','Non-rigid objects account for just 0.45% of valid test points. To make errors on moving limbs visible, we report endpoint error separately for rigid, semi-rigid and non-rigid motion.','bench-description')}</p>
       <dl>${[['1,059','段序列','sequences'],['41,196','帧','frames'],['2 Hz','采样频率','sampling rate']].map(([n,zh,en])=>`<div><dt>${n}</dt><dd>${tx(zh,en)}</dd></div>`).join('')}</dl>
       <div class="bench-links">${link('https://arxiv.org/html/2610.12895v1#S5',tx('评测协议','Protocol')+icon('open',15))}
@@ -196,7 +197,7 @@ function benchmark(asset){
 export function body(asset,portable) {
   const nav=`<nav data-zh="主导航" data-en="Main navigation" aria-label="主导航">
       <a href="#papers">${tx('论文','Papers')}</a>
-      <a href="#benchmark">${tx('演示','Demo')}</a>
+      <a href="#benchmark">${tx('SFB 视频','SFB video')}</a>
       <a href="#embodied">${tx('具身智能','Embodied AI')}</a>
       <a href="#about">${tx('经历','Background')}</a>
       ${link('https://github.com/YQChen8','GitHub'+icon('open',14))}
@@ -219,7 +220,6 @@ export function body(asset,portable) {
           </div>
           ${papers.map((p,i)=>paper(p,i,asset,portable)).join('\n')}
         </section>
-        ${benchmark(asset)}
         <section id="about" aria-labelledby="about-title">
           <h2 id="about-title">${tx('教育与经历','Background','about-title')}</h2>
           <ol>${experience.map((entry,i)=>`<li><span class="when">${Array.isArray(entry.time)?pair(entry.time):entry.time+(!entry.time.endsWith('–')?'':' '+tx('至今','present'))}</span>

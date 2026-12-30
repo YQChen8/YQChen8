@@ -23,7 +23,7 @@ export async function researcher(source) {
   const eyes=['leftLid','rightLid'].map(find);
   const mixer=new AnimationMixer(scene);
   const clips=new Map(animations.map(a=>[a.name,a]));
-  if(!robot||!head||!eyes.every(Boolean)||!['Navigation','Wave','Idle'].every(k=>clips.has(k)))
+  if(!robot||!head||!eyes.every(Boolean)||!['Navigation','Patrol','Wave','Idle'].every(k=>clips.has(k)))
     throw Error('Incomplete character and robot scene');
   let action;
   // A single time controls the person's gaze, both eyelids, the steering,
@@ -41,11 +41,10 @@ export async function researcher(source) {
     mixer.update(0);
     for(const eye of eyes)eye.visible=eye.morphTargetInfluences.some(w=>w>.00001);
   }
-  function pose(sec,since,progress){
+  function pose(sec,progress){
     if(progress!==null)sample('Navigation',progress*clips.get('Navigation').duration);
-    else if(since>=0&&since<clips.get('Wave').duration)sample('Wave',since);
-    else sample('Idle',sec%clips.get('Idle').duration);
+    else sample('Patrol',sec%clips.get('Patrol').duration);
   }
   const travel=clips.get('Navigation').tracks.find(t=>t.name==='Scout.position');
-  return {scene,head,eyes,robot,pose,travel};
+  return {scene,head,eyes,robot,pose,travel,sensor:find('sensor')};
 }

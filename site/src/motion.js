@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {group,random,oval,cylinder,loft} from './shapes.js';
+import {group,oval,cylinder,loft} from './shapes.js';
 
 // The small walker is a procedural sketch. All points are created from
 // articulated body segments. No scan, benchmark sample or body model is used.
@@ -48,13 +48,13 @@ export function walker(scene) {
   const beam=cylinder(label,laser,0,-.037,0,.119,.078,.061);
   beam.scale.y=1.32;
   return sec=>{
-    const phase=1.22+4.83*sec;
+    const phase=1.22+17*Math.PI*2*sec/22;
     waist.position.y=.306+.009*Math.cos(phase*2);
     waist.rotation.y=.105*Math.sin(phase);
     body.rotation.x=.09;
     body.rotation.y=-.23*Math.sin(phase);
-    label.rotation.y=1.37+.14*Math.sin(sec);
-    ring.position.y=.32+.294*Math.sin(3.5*sec+.3);
+    label.rotation.y=1.37+.14*Math.sin(3*Math.PI*2*sec/22);
+    ring.position.y=.32+.294*Math.sin(12*Math.PI*2*sec/22+.3);
     for(const {d,hip,knee,ankle,shoulder,elbow} of sides){
       const swing=d*Math.sin(phase),lift=Math.max(0,d*Math.cos(phase));
       hip.rotation.x=-.091-.434*swing-.256*lift;
@@ -64,38 +64,5 @@ export function walker(scene) {
       shoulder.rotation.z=.146*d;
       elbow.rotation.x=-.382-.416*Math.max(0,-swing);
     }
-  };
-}
-
-export function trackSamples(scene) {
-  const group3=group(scene,.162,.08,1.446);
-  group3.rotation.y=.198;group3.scale.setScalar(.87);
-  const pts=[],colors=[],rnd=random(82);
-  const add=(x,y,z,c)=>{pts.push(x,y,z);colors.push(...new T.Color(c).toArray())};
-  for(let i=0;i<940;i++){
-    const x=(rnd()-.5)*.73;
-    const h=.121+(Math.abs(x+.042)<.221?.095:0);
-    const z=(rnd()-.5)*.314;
-    if(i%4===0)add(x,h,z,'#138a80');
-    else if(i%4===1)add((x>0?.354:-.354),.109*rnd(),z,'#cd6735');
-    else add(x,rnd()*h,(z>0?.156:-.156)*(h>.16?.953:1),i%13===0?'#d3552a':'#0b796e');
-  }
-  const geo=new T.BufferGeometry();
-  geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));
-  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  const dots=new T.Points(geo,new T.PointsMaterial({vertexColors:true,size:.056,transparent:true,opacity:.87,depthWrite:false}));
-  group3.add(dots);
-  const boxes=[];
-  for(let i=0;i<3;i++){
-    const frame=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.813,.334,.353)),
-      new T.LineBasicMaterial({color:i===0?'#0a8e80':'#dd7549',transparent:true,opacity:i===0?.77:.31,depthWrite:false}));
-    frame.position.set(-i*.13,.1,0);
-    group3.add(frame);boxes.push(frame);
-  }
-  return sec=>{
-    group3.position.x=.162+.041*Math.sin(sec*1.53);
-    group3.position.z=1.446-.041*Math.sin(sec*1.53);
-    boxes[1].material.opacity=.26+.15*Math.cos(sec*1.53);
-    boxes[2].material.opacity=.14+.09*Math.cos(sec*1.53-.55);
   };
 }

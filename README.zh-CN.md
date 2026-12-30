@@ -1,13 +1,17 @@
 <p>
 <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN"><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/street-mobile.webp">
-  <source media="(max-width: 600px)" srcset="./assets/street-light-mobile.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/street.webp">
-  <img src="./assets/street-light.webp" width="100%" alt="陈胤淇 · 三维视觉与具身智能。点击打开三维学术主页。">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/street-mobile.webp">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="./assets/street-light-mobile.webp">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./assets/street.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/street-light.webp">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/patrol-mobile.webp">
+  <source media="(max-width: 600px)" srcset="./assets/patrol-light-mobile.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/patrol.webp">
+  <img src="./assets/patrol-light.webp" width="100%" alt="陈胤淇与轮式人形机器人一起演示避障。打开三维学术主页。">
 </picture></a>
 </p>
 
-[**三维学术主页 ↗**](https://yqchen8.github.io/YQChen8/?lang=zh-CN) &nbsp; · &nbsp; [演示 · 31 秒](https://yqchen8.github.io/YQChen8/?lang=zh-CN#benchmark) &nbsp; · &nbsp; [English](./README.md)
+[**三维学术主页 ↗**](https://yqchen8.github.io/YQChen8/?lang=zh-CN) &nbsp; · &nbsp; [English](./README.md)
 
 我是**陈胤淇**，[南方科技大学计算机科学与工程系](https://cse.sustech.edu.cn/)博士生。我研究**三维场景流**，用激光雷达点云追踪车辆转弯、行人摆臂等运动。在[**具身智能**](https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied)方向，我研究轮式人形机器人的融合导航与全身避障。
 
@@ -23,8 +27,14 @@
 <p>
   <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#meshbind"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/meshbind.png"><img align="left" width="14%" src="./assets/meshbind-light.png" alt="MeshBind"></picture></a>
   <strong>MeshBind</strong> &ensp; <sub>arXiv&nbsp;2026 &nbsp;·&nbsp; 第一作者</sub><br>
-  <a href="https://arxiv.org/abs/2610.12895">预印本</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2610.12895">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind">代码</a> &nbsp;·&nbsp; <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#benchmark">演示</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind/blob/main/LICENSE">许可条款</a><br>
+  <a href="https://arxiv.org/abs/2610.12895">预印本</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2610.12895">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind">代码</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind/blob/main/LICENSE">许可条款</a><br>
   将激光雷达点绑定到人体网格，自动标注行人摆臂、迈步时的逐点运动。<br clear="left">
+</p>
+
+<p>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#benchmark"><img align="left" width="14%" src="./docs/assets/benchmark-preview.jpg" alt="SUScape-Flow Benchmark"></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#benchmark"><strong>▶ SFB 视频 · 31 秒</strong></a> &ensp; <sub>MeshBind &nbsp;·&nbsp; SUScape-Flow Benchmark</sub><br>
+  查看排行榜、训练曲线和激光雷达点云中的行人网格。<br clear="left">
 </p>
 
 <p>
@@ -47,7 +57,7 @@
   <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/tour/clearance.webp"><img align="left" width="17%" src="./assets/navigation.webp" alt="研究员和轮式人形机器人在同一座微缩场景中演示避障"></picture></a>
   <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><strong>轮子能过去，头和手呢？</strong></a><br>
   轮式人形机器人先绕开锥桶，再收拢双臂、降低躯干，从横杆下通过。<br>
-  <sub>11 秒三维动画示意 &nbsp;·&nbsp; 点「近看」跟随机器人</sub><br clear="left">
+  <sub>首页自动循环演示 &nbsp;·&nbsp; 点「动作分解」查看避障细节</sub><br clear="left">
 </p>
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

@@ -1,13 +1,17 @@
 <p>
 <a href="https://yqchen8.github.io/YQChen8/?lang=en"><picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/street-mobile.webp">
-  <source media="(max-width: 600px)" srcset="./assets/street-light-mobile.webp">
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/street.webp">
-  <img src="./assets/street-light.webp" width="100%" alt="Yinqi Chen · 3D vision and embodied AI. Open the interactive research profile.">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/street-mobile.webp">
+  <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="./assets/street-light-mobile.webp">
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./assets/street.webp">
+  <source media="(prefers-reduced-motion: reduce)" srcset="./assets/street-light.webp">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/patrol-mobile.webp">
+  <source media="(max-width: 600px)" srcset="./assets/patrol-light-mobile.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/patrol.webp">
+  <img src="./assets/patrol-light.webp" width="100%" alt="Yinqi Chen and a wheeled humanoid on a miniature obstacle course. Open the interactive research profile.">
 </picture></a>
 </p>
 
-[**3D homepage ↗**](https://yqchen8.github.io/YQChen8/?lang=en) &nbsp; · &nbsp; [Demo · 0:31](https://yqchen8.github.io/YQChen8/?lang=en#benchmark) &nbsp; · &nbsp; [中文版](./README.zh-CN.md)
+[**3D homepage ↗**](https://yqchen8.github.io/YQChen8/?lang=en) &nbsp; · &nbsp; [中文版](./README.zh-CN.md)
 
 I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). I use **3D scene flow** to track motion in LiDAR scans, from a turning car to a pedestrian’s swinging arm. My [**embodied AI**](https://yqchen8.github.io/YQChen8/?lang=en#embodied) research explores how wheeled humanoids combine sensor observations to plan a path and avoid obstacles with their whole body.
 
@@ -23,8 +27,14 @@ I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse
 <p>
   <a href="https://yqchen8.github.io/YQChen8/?lang=en#meshbind"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/meshbind.png"><img align="left" width="14%" src="./assets/meshbind-light.png" alt="MeshBind"></picture></a>
   <strong>MeshBind</strong> &ensp; <sub>arXiv&nbsp;2026 &nbsp;·&nbsp; First author</sub><br>
-  <a href="https://arxiv.org/abs/2610.12895">Preprint</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2610.12895">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind">Code</a> &nbsp;·&nbsp; <a href="https://yqchen8.github.io/YQChen8/?lang=en#benchmark">Demo</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind/blob/main/LICENSE">License</a><br>
+  <a href="https://arxiv.org/abs/2610.12895">Preprint</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2610.12895">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind">Code</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind/blob/main/LICENSE">License</a><br>
   We use body meshes to label the motion of a pedestrian’s arms and legs.<br clear="left">
+</p>
+
+<p>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#benchmark"><img align="left" width="14%" src="./docs/assets/benchmark-preview.jpg" alt="SUScape-Flow Benchmark"></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#benchmark"><strong>▶ SFB video · 0:31</strong></a> &ensp; <sub>MeshBind &nbsp;·&nbsp; SUScape-Flow Benchmark</sub><br>
+  Explore the leaderboard, training curves and pedestrian meshes in LiDAR scans.<br clear="left">
 </p>
 
 <p>
@@ -47,7 +57,7 @@ I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse
   <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/tour/clearance.webp"><img align="left" width="17%" src="./assets/navigation.webp" alt="A wheeled humanoid navigating around obstacles beside a miniature researcher"></picture></a>
   <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><strong>How does a wheeled humanoid get under a low bar?</strong></a><br>
   Watch the wheels steer around a cone and the torso lower to clear the bar.<br>
-  <sub>11-second 3D illustration &nbsp;·&nbsp; Select Follow for a close-up</sub><br clear="left">
+  <sub>Plays automatically on the homepage &nbsp;·&nbsp; Select Step through for a closer look</sub><br clear="left">
 </p>
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

@@ -8,26 +8,35 @@ export function connectNavigation(hero,reduced){
   const cues=all('[data-cue]'),notes=all('.phase-note p');
   const seconds=11;
   let rig,ready=false,enabled=false,running=false,inside=false,previous=0,raf=0,time=0,lastIndex=-1;
-  let fallback=false;
+  let fallback=false,home=true,held=false,elapsedHome=0,frameShown=-1;
+  const automatic=()=>home&&fallback&&!reduced.matches&&!held;
+  const ticking=()=>enabled?running:automatic();
+  const resting=get('.fallback');
   const poster=get('.navigation-still');
   const revealSheet=img=>{
-    if(!enabled||!fallback||img.hidden)return;
-    poster.hidden=img.naturalWidth>0;
-    reel.hidden=!poster.hidden;
+    if(!fallback||img.hidden||(!enabled&&(!home||reduced.matches)))return;
+    const waiting=img.naturalWidth===0;
+    poster.hidden=!enabled||!waiting;
+    resting.hidden=!home||!waiting;
+    reel.hidden=waiting;
   };
   for(const sheet of sheets)sheet.onload=sheet.onerror=()=>revealSheet(sheet);
   const label=n=>'0:'+String(Math.floor(n)).padStart(2,'0');
   const opening=()=>time/seconds;
   function queue(){
-    if(raf||!inside||!ready||!running||!enabled||document.hidden)return;
+    if(raf||!inside||!ready||!ticking()||document.hidden)return;
     raf=requestAnimationFrame(timeStamp=>{
       raf=0;
-      if(!inside||!enabled||!running||document.hidden)return;
+      if(!inside||!ticking()||document.hidden)return;
       // Respect wall time on slow renderers. Visibility and pause handlers
       // reset the timestamp, so time spent off screen is never included.
       const elapsed=previous===0?0:Math.max(0,(timeStamp-previous)/1000);
       previous=timeStamp;
-      seek(time+elapsed);
+      if(enabled)seek(time+elapsed);
+      else{
+        elapsedHome=(elapsedHome+elapsed)%22;
+        fallbackFrame();
+      }
       queue();
     });
   }
@@ -39,23 +48,28 @@ export function connectNavigation(hero,reduced){
     queue();
   }
   function fallbackFrame(){
-    const frame=Math.max(0,Math.min(99,Math.round(opening()*99)));
+    const frame=enabled?Math.round(opening()*99):Math.floor(elapsedHome*9);
+    if(frame===frameShown)return;
+    frameShown=frame;
     const page=Math.floor(frame/25);
     const active=sheets[page];
     const tile=frame%25;
     for(const img of sheets)img.hidden=img!==active;
     if(!active.src)active.src=active.dataset.src;
     if(active.complete)revealSheet(active);
-    else{poster.hidden=false;reel.hidden=true}
+    else{poster.hidden=!enabled;resting.hidden=!home;reel.hidden=true}
     active.style.transform=`translate(${-(tile%5)*20}%,${-Math.floor(tile/5)*20}%)`;
-    const next=sheets[page+1];
-    if(next&&!next.src&&tile>=8)next.src=next.dataset.src;
+    const next=sheets[(page+1)%sheets.length];
+    if(next&&!next.src&&tile>=6&&(!enabled||page<3))next.src=next.dataset.src;
   }
   function render(){
-    if(!enabled||!ready)return;
-    reel.hidden=!fallback;
-    if(fallback)fallbackFrame();
-    else{poster.hidden=true;rig.navigate(opening())}
+    if(!ready)return;
+    if(fallback&&(enabled||home&&!reduced.matches))fallbackFrame();
+    else{
+      reel.hidden=true;poster.hidden=true;
+      resting.hidden=!home;
+      if(enabled&&rig)rig.navigate(opening());
+    }
   }
   function seek(t){
     time=Math.min(seconds,Math.max(t,0));
@@ -90,7 +104,10 @@ export function connectNavigation(hero,reduced){
   });
   observe.observe(get('.model'));
   document.addEventListener('visibilitychange',()=>{previous=0;queue()});
-  reduced.addEventListener('change',()=>{if(reduced.matches)loop(false)});
+  reduced.addEventListener('change',()=>{
+    if(reduced.matches)loop(false);
+    frameShown=-1;previous=0;render();queue();
+  });
   const model=get('.model'),angle=get('.detail-camera');
   angle.onclick=()=>rig?.setDetail(angle.getAttribute('aria-pressed')!=='true');
   model.addEventListener('robot-view',event=>{
@@ -102,7 +119,7 @@ export function connectNavigation(hero,reduced){
     if(!ready)return;
     const next=!rig||model.dataset.rendered!=='true';
     if(fallback===next)return;
-    fallback=next;render();
+    fallback=next;frameShown=-1;previous=0;render();queue();
   });
   loaded.observe(model,{attributes:true,attributeFilter:['data-rendered']});
   return {
@@ -111,14 +128,17 @@ export function connectNavigation(hero,reduced){
       fallback=!value;
       render();queue();
     },
+    pauseHome(value){
+      held=value;previous=0;queue();
+    },
     select(value,paused=false){
-      enabled=value;
+      enabled=value;home=hero.dataset.focus==='';held=paused;frameShown=-1;
       playback.hidden=!value;
       angle.hidden=!value;
       get('.nav-story').hidden=!value;
       reel.hidden=true;
       loop(false);
-      if(!value)return;
+      if(!value){render();queue();return}
       const hold=reduced.matches||paused;
       seek(hold?5.95:0);
       if(!hold)loop(true);

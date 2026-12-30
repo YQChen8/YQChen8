@@ -59,9 +59,9 @@
   .title{max-width:32em;font-size:19px}
   .section-head{padding:31px 0 26px}
   .summary{font-size:16px}
-  .benchmark{display:block;padding:36px;margin-bottom:48px}
+  .benchmark{display:block;padding:36px;margin-bottom:0}
   .benchmark p{max-width:38em}
-  .benchmark h2{font-size:40px;line-height:1.06;margin:17px 0}
+  .benchmark .bench-heading{font-size:40px;line-height:1.06;margin:17px 0}
   .benchmark br{display:none}
   .benchmark em:before{content:" "}
   .benchmark dl{gap:44px;margin:15px 0 10px}
@@ -127,8 +127,8 @@
   .zoom-figure img{padding:8px}
   .with-sketch .zoom-figure img{padding:0}
   .paper-figure figcaption,.movie figcaption{font-size:12px}
-  .benchmark{border-radius:9px;padding:25px 22px 23px;margin:6px 0 41px;box-sizing:border-box}
-  .benchmark h2{font-size:clamp(26px,7.1vw,33px)}
+  .benchmark{border-radius:9px;padding:25px 22px 23px;margin:6px 0 0;box-sizing:border-box}
+  .benchmark .bench-heading{font-size:clamp(26px,7.1vw,33px)}
   .benchmark br{display:initial}
   .benchmark em:before{content:none}
   .benchmark p{font-size:15px}
@@ -208,7 +208,8 @@
 /* The miniature, publications and navigation player share one stage. */
 .hero{position:relative}
 #embodied{position:absolute;top:0;left:0;scroll-margin-top:32px}
-.hero[data-focus=""] .tag-bitrack,.hero:not([data-focus]) .tag-bitrack{top:87%;right:1%}
+.hero:is([data-focus=""],:not([data-focus])) .tag-ssf-pan{top:87%;left:1%}
+.hero:is([data-focus=""],:not([data-focus])) .tag-bitrack{top:87%;right:1%}
 .tour-launch,.tour-go>span,.chapters,.nav-story .back,.chapters button,.playback{display:flex;align-items:center}
 .tour-launch{min-height:37px;gap:7px;padding:0 15px;color:var(--jade);font-weight:600;background:var(--tint);border-radius:24px;margin-right:13px}
 .nav-story{max-width:500px;animation:appear .35s both}
@@ -332,3 +333,6 @@ html:lang(en) .nav-story h2{font-size:clamp(31px,3.61vw,52px);letter-spacing:-.0
 @media print{.detail-camera{display:none}}
 
 .model[data-detail=true]{overflow:hidden;border-radius:18px;background:radial-gradient(ellipse,var(--halo),transparent 74%)}
+
+@media(prefers-reduced-motion:no-preference){.hero[data-interactive=false][data-focus=""] .model-control .motion{display:flex}}
+@media(max-width:610px){#meshbind{row-gap:17px}}

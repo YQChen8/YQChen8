@@ -1,7 +1,6 @@
 import {sensing} from './sensing.js';
-import {walker,trackSamples} from './motion.js';
-import * as T from 'three';
-import {group,box,cylinder,loft,paint,ink,TAU,softSpot,random,batch} from './shapes.js';
+import {walker} from './motion.js';
+import {group,box,cylinder,loft,paint,ink,TAU,softSpot} from './shapes.js';
 import {researcher} from './figure.js';
 import {studies} from './studies.js';
 
@@ -52,81 +51,39 @@ function car(parent,green=false) {
   return car;
 }
 
-function returns(root) {
-  // Simulated LiDAR traces with two acquisition times and a small track box.
-  const rnd=random(138),points=[],colors=[];
-  const emit=(x,y,z,color)=>{points.push(x,y,z);colors.push(...new T.Color(color).toArray())};
-  for(let i=0;i<690;i++){
-    const a=rnd()*4.4+1.22,r=1.38+rnd()*.504;
-    const x=Math.sin(a)*r, z=Math.cos(a)*r;
-    const h=(.035+.078*(i%6)+.011*rnd())*(1.1-.37*z);
-    emit(x,h,z,i%11===0?'#e27343':i%2===0?'#5e9d97':'#1e7773');
-  }
-  for(let i=0;i<158;i++){
-    const t=rnd()*TAU,k=i%2,r=.129+k*.059+.007*rnd();
-    emit(1.058+r*Math.sin(t),2.21+k*.037,.135+r*.83*Math.cos(t),i%17===0?'#d35b2f':'#138f89');
-  }
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
-  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  const traces=new T.Points(geometry,new T.PointsMaterial({
-    size:.044,sizeAttenuation:true,transparent:true,depthWrite:false,vertexColors:true,opacity:.89
-  }));
-  root.add(traces);
-  const corners=new T.EdgesGeometry(new T.BoxGeometry(1.12,.57,.547));
-  const frame=new T.LineSegments(corners,new T.LineBasicMaterial({
-    color:'#d3622f',transparent:true,opacity:.74,depthWrite:false
-  }));
-  frame.position.set(-1.136,.262,.84);frame.scale.setScalar(.84);
-  frame.rotation.y=.49;
-  root.add(frame);
-  return traces;
-}
-
 export async function createModel(scene,source) {
   const portrait=group(scene);
-  const papers=group(portrait);
-  const vehicle=car(papers);
-  vehicle.position.set(-1.136,.015,.84);
-  vehicle.scale.setScalar(.84);
-  batch(papers);
-  const cloud=returns(papers);
   const figure=await researcher(source);
   portrait.add(figure.scene);
-  for(const d of [-1,1])softSpot(portrait,d*.377-.133,.018,-.253,1.078,1.272,.64);
-  softSpot(portrait,-.133,.012,-.348,2.49,2.01,.33);
-  softSpot(portrait,0,-.254,0,5.32,5.07,.37);
-  softSpot(portrait,.17,-.256,-.02,6.37,5.8,.13);
-  const shade=softSpot(portrait,0,.021,0,1.16,1.012,.69);
-  const demo=group(portrait);
-  softSpot(demo,.518,.011,.936,.6,.564,.48);
-  softSpot(demo,-.505,.012,.572,.66,.69,.46);
-  const scan=sensing(demo,figure.robot,figure.travel);
-  const display=studies(scene,car,figure.scene.getObjectByName('sensor'));
-  const lidar=group(portrait,-.133,0,-.348);
-  const walk=walker(lidar),track=trackSamples(papers);
-  demo.visible=false;
+  const base=figure.scene.getObjectByName('body').position;
+  for(const d of [-1,1])softSpot(portrait,d*.377+base.x,.018,base.z+.095,1.078,1.272,.66);
+  softSpot(portrait,base.x,.012,base.z,2.49,2.01,.34);
+  softSpot(portrait,0,-.254,0,5.64,5.31,.37);
+  softSpot(portrait,.17,-.256,-.02,6.8,6.12,.13);
+  const shade=softSpot(portrait,0,.021,0,1.53,1.31,.68);
+  softSpot(portrait,.508,.011,.828,.6,.564,.48);
+  softSpot(portrait,-.54,.012,.424,.66,.69,.46);
+  const scan=sensing(portrait,figure.robot,figure.travel);
+  const display=studies(scene,car,figure.sensor);
+  const lidar=group(portrait);
+  const rest=figure.sensor.position.clone();
+  const walk=walker(lidar);
   return {
-    head:figure.head,eyes:figure.eyes,robot:figure.robot,
+    head:figure.head,eyes:figure.eyes,robot:figure.robot,lidar,
     select(id){
-      demo.visible=id==='embodied';
-      portrait.visible=!id||demo.visible;
-      papers.visible=!id;
-      display.select(demo.visible?'':id);
+      portrait.visible=!id||id==='embodied';
+      display.select(portrait.visible?'':id);
     },
-    update(sec,since,progress){
-      if(!portrait.visible){display.update(sec);return}
-      figure.pose(sec,since,progress);
+    update(sec,progress,studyTime){
+      if(!portrait.visible){display.update(studyTime);return}
+      figure.pose(sec,progress);
       shade.position.x=figure.robot.position.x;
       shade.position.z=figure.robot.position.z;
       shade.rotation.z=figure.robot.rotation.y;
-      walk(progress===null?sec:progress*11);
-      demo.visible=progress!==null&&progress>.04;
-      if(demo.visible)scan(progress*11);
-      if(papers.visible){
-        cloud.material.opacity=.84+.105*Math.sin(sec*1.8);
-        track(sec);
-      }
+      lidar.position.copy(base).add(figure.sensor.position).sub(rest);
+      const t=progress===null?sec%22:progress*11;
+      walk(t);
+      scan(t);
     }
   };
 }

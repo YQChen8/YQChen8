@@ -39,6 +39,16 @@ test('SSF-PAN links to the main implementation and its companion odometry experi
   assert.ok(!articles.has('ssf-slam'));
 });
 
+test('SFB belongs to MeshBind and appears before the next publication',()=>{
+  const section=articles.get('meshbind');
+  assert.match(section,/id="benchmark"[\s\S]*?src="assets\/benchmark-tour\.mp4"/);
+  assert.equal((html.match(/id="benchmark"/g)||[]).length,1);
+  assert.equal((html.match(/<video\b/g)||[]).length,1);
+  assert.ok(section.indexOf('class="paper-figure')<section.indexOf('id="benchmark"'));
+  assert.ok(html.indexOf('id="benchmark"')<html.indexOf('<article id="ssf-pan"'));
+  assert.match(section,/href="#benchmark"/);
+});
+
 test('Page anchors, scripts, font URLs and local media resolve', () => {
   const css = readFileSync(resolve(docs, 'style.css'), 'utf8');
   const js = readFileSync(resolve(docs, 'app.js'), 'utf8');
@@ -60,12 +70,12 @@ test('The hero contains the whole navigation study, with one canvas and a still 
   const hero=html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
   assert.equal((html.match(/<canvas\b/g)||[]).length,1);
   assert.equal((hero.match(/data-choose="/g)||[]).length,4);
-  assert.equal((hero.match(/data-frame="/g)||[]).length,4);
+  assert.equal((hero.match(/data-frame="/g)||[]).length,8);
   assert.equal((hero.match(/data-cue="/g)||[]).length,3);
   for(const marker of ['id="embodied"','class="tour-launch"','id="navigation"','id="tour-time"','class="detail-camera"'])
     assert.ok(hero.includes(marker),marker);
   assert.ok(html.includes('href="#embodied"'));
-  for(const f of ['0','1','2','3','clearance']){
+  for(const f of ['0','1','2','3','4','5','6','7','clearance']){
     const webp=readFileSync(resolve(docs,'assets/tour/'+f+'.webp'));
     assert.equal(webp.subarray(8,12).toString(),'WEBP');
   }
@@ -82,9 +92,9 @@ test('Researcher, plinth and wheeled robot are children of a single self-contain
   assert.ok(doc.buffers.every(b=>!b.uri));
   assert.ok(!doc.images&&!doc.textures);
   const clips=Object.fromEntries(doc.animations.map(c=>[c.name,c]));
-  assert.deepEqual(Object.keys(clips).sort(),['Idle','Navigation','Wave']);
+  assert.deepEqual(Object.keys(clips).sort(),['Idle','Navigation','Patrol','Wave']);
   const targets=new Set(clips.Navigation.channels.map(c=>doc.nodes[c.target.node].name));
-  for(const id of ['head','leftLid','rightLid','Scout','Lift','Chest','Visor','LeftArm','RightArm','LeftElbow','RightElbow','Crossing'])
+  for(const id of ['head','leftLid','rightLid','Scout','Lift','Chest','Visor','LeftArm','RightArm','LeftElbow','RightElbow','Coat','sensor'])
     assert.ok(targets.has(id),id);
   for(const wheel of ['LeftFront','LeftRear','RightFront','RightRear']){
     assert.ok(targets.has('Steer'+wheel));
@@ -109,8 +119,8 @@ test('The animated robot bends under the bar, then rises across from its startin
   };
   const start=at(0),toward=at(2),around=at(4.35),under=at(6),end=at(11);
   assert.ok(start.centre.x>1&&end.centre.x< -1);
-  assert.ok(around.centre.z>1.49&&under.centre.z>1.1);
-  assert.ok(under.height<1.17&&under.lift<.25);
+  assert.ok(around.centre.z>1.47&&under.centre.z>1.1);
+  assert.ok(under.height<1.56&&under.lift<.25);
   assert.ok(end.height>under.height+.16&&start.height>under.height+.16);
   assert.ok(toward.gaze>.25&&end.gaze<-.25);
   const back=at(6);
@@ -119,6 +129,32 @@ test('The animated robot bends under the bar, then rises across from its startin
 });
 
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} vs ${b}`);
+
+test('The homepage loop keeps the person and robot in sync in both directions',async()=>{
+  const {scene,animations}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(raw,'');
+  const at=n=>scene.getObjectByName(n);
+  const mixer=new AnimationMixer(scene);
+  const loop=animations.find(a=>a.name==='Patrol');
+  assert.equal(loop.duration,22);
+  const action=mixer.clipAction(loop).setLoop(LoopOnce,1);
+  action.paused=true;action.clampWhenFinished=true;action.play();
+  const sample=t=>{
+    action.time=t;mixer.update(0);scene.updateMatrixWorld(true);
+    return {
+      x:at('Scout').position.x,y:at('sensor').position.y,turn:at('head').rotation.y,
+      lid:at('leftLid').morphTargetInfluences[2],lift:at('Lift').scale.y,
+      pose:doc.nodes.flatMap(({name})=>at(name).matrixWorld.elements)
+    };
+  };
+  const first=sample(0),launch=sample(.59),bend=sample(6.05),greet=sample(10.42);
+  const reverse=sample(14.94),last=sample(22);
+  assert.ok(at('Scout').scale.x>=1.3);
+  assert.ok(first.x>1&&greet.x< -1&&last.x>1);
+  assert.ok(launch.y-first.y>.12&&greet.y-first.y>.12);
+  assert.ok(launch.turn>.24&&greet.turn<-.25&&greet.lid>.9);
+  assert.ok(bend.lift<.23&&reverse.lift<.23);
+  assert.ok(first.pose.every((v,i)=>Math.abs(v-last.pose[i])<.00001));
+});
 
 test('Each independent eyelid has three compatible shapes and a smooth close', () => {
   const raw=readFileSync(resolve(docs,'assets/researcher.glb'));

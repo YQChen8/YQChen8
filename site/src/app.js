@@ -92,7 +92,7 @@ function motionLabel(){
   el.setAttribute('aria-label',paused?(cn()?'继续动画':'Resume motion'):(cn()?'暂停动画':'Pause motion'));
   el.setAttribute('aria-pressed',String(paused));
 }
-one('.motion').onclick=()=>{paused=!paused;stage?.pause(paused);motionLabel()};
+one('.motion').onclick=()=>{paused=!paused;stage?.pause(paused);tour.pauseHome(paused);motionLabel()};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && current && !viewer.open && !document.body.classList.contains('editing'))choose('',true);
 });
@@ -125,7 +125,7 @@ function project(points,selected){
 function still(){
   const {width:w,height:h}=one('.object').getBoundingClientRect();
   const scale=Math.min(w/650,h/610);
-  const initial=[[251,345],[446,200],[172,484],[325,510]];
+  const initial=[[256,336],[438,187],[189,527],[487,508]];
   layoutLeaders();
   project(Object.fromEntries(ids.map((id,i)=>[id,[w/2+scale*(initial[i][0]-325),h/2+scale*(initial[i][1]-305)]])),'');
 }
@@ -156,13 +156,14 @@ function filter(flag,announce=true) {
   const articles=all('#papers article');
   for(const b of all('[data-filter]'))b.setAttribute('aria-pressed',String(b.dataset.filter===flag));
   for(const a of articles)a.hidden=flag!=='all'&&a.dataset.category!==flag;
+  if(one('#meshbind').hidden)one('#benchmark video').pause();
   const n=articles.filter(a=>!a.hidden).length;
   if(announce)tell(cn()?`显示 ${n} 篇论文`:`${n} ${n===1?'paper':'papers'} shown`);
 }
 all('[data-filter]').forEach(b=>b.onclick=()=>filter(b.dataset.filter));
 function reveal(hash){
   const id=hash.replace(/^#/,'');
-  if(ids.includes(id))filter('all',false);
+  if(ids.includes(id)||(id==='benchmark'&&one('#meshbind').hidden))filter('all',false);
   if(id==='embodied'){
     if(current!=='embodied')choose('embodied');
   }else if(current==='embodied'||id==='top')choose('');

@@ -31,22 +31,30 @@ export function sensing(root,robot,travel){
   const fade=T.MathUtils.smoothstep;
   const axis=V(0,0,0);
   return t=>{
-    const rate=fade(t,.77,1.27);
-    const index=Math.min(travel.times.length-1,Math.round(t*24));
+    const inbound=t>11;
+    const rate=fade(t,.32,.92)*(1-fade(t,20.37,21.25));
     let nearest=0,best=Infinity;
-    axis.fromArray(travel.values,index*3);
+    axis.copy(robot.position);
     for(let i=0;i<=122;i++){
       const sq=axis.distanceToSquared(ptsOnRoute[i]);
       if(sq<best){nearest=i;best=sq}
     }
-    wire.geometry.setDrawRange(nearest,123-nearest);
+    wire.geometry.setDrawRange(inbound?0:nearest,inbound?nearest+1:123-nearest);
     wire.material.opacity=rate*.67;
-    traveled.geometry.setDrawRange(0,nearest+1);
-    pulse.visible=t>.9&&t<8.85;
-    pulse.position.copy(ptsOnRoute[Math.min(122,nearest+16)]);
-    const lower=t<3.18;
-    const power=lower?fade(t,.91,1.42)*(1-fade(t,2.41,3.08)):
-      fade(t,3.18,3.79)*(1-fade(t,5.06,5.58));
+    traveled.material.transparent=true;
+    traveled.material.opacity=.86*rate;
+    traveled.geometry.setDrawRange(inbound?nearest:0,inbound?123-nearest:nearest+1);
+    if(t>10.24&&t<11.79){
+      wire.geometry.setDrawRange(0,123);
+      traveled.geometry.setDrawRange(0,123);
+      traveled.material.opacity=.86*(1-fade(t,10.24,11.79));
+    }
+    pulse.visible=(t>.86&&t<8.85)||(t>12.76&&t<19.51);
+    pulse.position.copy(ptsOnRoute[Math.max(0,Math.min(122,nearest+(inbound?-17:17)))]);
+    const lower=inbound?t>=15.63:t<3.18;
+    const power=inbound?(lower?fade(t,15.63,16.141)*(1-fade(t,17.16,17.76)):
+      fade(t,12.38,12.87)*(1-fade(t,13.88,14.41))):
+      (lower?fade(t,.64,1.17)*(1-fade(t,2.33,3.08)):fade(t,3.18,3.62)*(1-fade(t,4.78,5.32)));
     beams.visible=returns.visible=power>.005;
     if(!beams.visible)return;
     beams.material.opacity=power*.52;
@@ -64,8 +72,8 @@ export function sensing(root,robot,travel){
       if(lower){
         const y=.082+(i%3)*.064+.022*Math.sin(t*5.3);
         const r=.169-.271*y;
-        hits.setXYZ(i,.518+r*Math.cos(s*1.526),y,.936+r*Math.sin(s*1.526));
-      }else hits.setXYZ(i,-.38,1.211+.038*Math.sin(t*6.16+i*.43),.664+1.187*a);
+        hits.setXYZ(i, .508+(inbound?-1:1)*r*Math.cos(s*1.526),y,.828+r*Math.sin(s*1.526));
+      }else hits.setXYZ(i,inbound?-.67:-.41,1.601+.038*Math.sin(t*6.16+i*.43),.55+1.43*a);
     }
     for(let i=0;i<5;i++){
       pos.setXYZ(i*2,start.x,start.y,start.z);
