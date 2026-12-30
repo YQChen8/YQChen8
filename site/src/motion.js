@@ -68,8 +68,8 @@ export function walker(scene) {
 }
 
 export function trackSamples(scene) {
-  const group3=group(scene,.77,.09,.77);
-  group3.rotation.y=.83;
+  const group3=group(scene,.162,.08,1.446);
+  group3.rotation.y=.198;group3.scale.setScalar(.87);
   const pts=[],colors=[],rnd=random(82);
   const add=(x,y,z,c)=>{pts.push(x,y,z);colors.push(...new T.Color(c).toArray())};
   for(let i=0;i<940;i++){
@@ -93,8 +93,8 @@ export function trackSamples(scene) {
     group3.add(frame);boxes.push(frame);
   }
   return sec=>{
-    group3.position.x=.77+.041*Math.sin(sec*1.53);
-    group3.position.z=.77-.041*Math.sin(sec*1.53);
+    group3.position.x=.162+.041*Math.sin(sec*1.53);
+    group3.position.z=1.446-.041*Math.sin(sec*1.53);
     boxes[1].material.opacity=.26+.15*Math.cos(sec*1.53);
     boxes[2].material.opacity=.14+.09*Math.cos(sec*1.53-.55);
   };

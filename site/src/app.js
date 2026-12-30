@@ -1,4 +1,4 @@
-import {connectWorkbench} from './controls.js';
+import {connectNavigation} from './controls.js';
 
 const root=document.documentElement;
 const one=(q,base=document)=>base.querySelector(q);
@@ -14,6 +14,7 @@ const ids=all('.tag').map(b=>b.dataset.choose);
 const viewer=one('#viewer'), notice=one('#notice');
 const canvas=one('.model canvas');
 const originalLabel={zh:canvas.dataset.zh,en:canvas.dataset.en};
+const tour=connectNavigation(hero,reduced);
 let stage, current='', paused=false, timer;
 let theme=pref('theme');
 function tell(msg){
@@ -42,21 +43,30 @@ setLang(url.searchParams.get('lang') || pref('lang') || (root.hasAttribute('data
 setMode();
 
 function choose(id,focus=false){
-  if(!ids.includes(id))id='';
+  const demo=id==='embodied';
+  if(!demo&&!ids.includes(id))id='';
+  if(current==='embodied'&&!demo&&location.hash==='#embodied'){
+    try{history.replaceState(history.state,'',location.href.split('#')[0])}catch{}
+  }
   current=id;
   hero.dataset.focus=current;
   const title=one('[data-paper="'+id+'"] h2')?.textContent;
-  canvas.dataset.zh=title?title+' 三维原理示意。左右方向键旋转，Home 键复位。':originalLabel.zh;
-  canvas.dataset.en=title?title+' illustration. Use arrow keys to rotate and Home to reset.':originalLabel.en;
+  canvas.dataset.zh=demo?'轮式人形机器人和研究员的避障动画。回车切换近景，方向键旋转，Home 复位，Esc 返回。':title?title+' 三维原理示意。左右方向键旋转，Home 键复位。':originalLabel.zh;
+  canvas.dataset.en=demo?'A wheeled humanoid navigates beside the researcher. Enter toggles the close-up, arrow keys rotate, Home resets, Escape exits.':title?title+' illustration. Use arrow keys to rotate and Home to reset.':originalLabel.en;
   canvas.setAttribute('aria-label',canvas.dataset[cn()?'zh':'en']);
   for(const el of all('.plate'))el.hidden=el.dataset.plate!==current;
   one('.bio').hidden=!!current;
+  one('.tags').hidden=demo;
+  one('.model-control').hidden=demo;
+  one('.tour-launch').hidden=!!current;
+  hero.setAttribute('aria-labelledby',demo?'navigation-title':id?'study-'+id:'name');
   all('.close-up').forEach(el=>{el.hidden=el.dataset.paper!==current});
   all('[data-choose]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.choose===current)));
   if(!id)still();
+  tour.select(demo,paused);
   stage?.select(id);
   if(focus){
-    const target=one(current?'.close-up:not([hidden]) h2':'.bio h1');
+    const target=one(demo?'.nav-story h2':current?'.close-up:not([hidden]) h2':'.bio h1');
     target.tabIndex=-1;
     target.focus({preventScroll:true});
   }
@@ -69,6 +79,14 @@ all('.next,.previous').forEach(el=>el.onclick=e=>{
   choose(ids[(ids.indexOf(current)+ids.length+step)%ids.length],e.detail===0);
 });
 one('.reset').onclick=()=>choose('');
+function enterTour(focus){
+  if(location.hash!=='#embodied'){
+    try{history.pushState(null,'','#embodied')}catch{}
+  }
+  choose('embodied',focus);
+}
+one('.tour-launch').onclick=e=>enterTour(e.detail===0);
+model.addEventListener('robot-tour',()=>enterTour(false));
 function motionLabel(){
   const el=one('.motion');
   el.setAttribute('aria-label',paused?(cn()?'继续动画':'Resume motion'):(cn()?'暂停动画':'Pause motion'));
@@ -107,7 +125,7 @@ function project(points,selected){
 function still(){
   const {width:w,height:h}=one('.object').getBoundingClientRect();
   const scale=Math.min(w/650,h/610);
-  const initial=[[253,358],[460,205],[203,490],[403,503]];
+  const initial=[[251,345],[446,200],[172,484],[325,510]];
   layoutLeaders();
   project(Object.fromEntries(ids.map((id,i)=>[id,[w/2+scale*(initial[i][0]-325),h/2+scale*(initial[i][1]-305)]])),'');
 }
@@ -122,15 +140,17 @@ async function load3D(){
     if(current)stage.select(current);
     if(paused)stage.pause(true);
     hero.dataset.interactive='true';
+    tour.setRenderer(stage);
   } catch {
     hero.dataset.interactive='false';
     model.dataset.rendered='false';
     canvas.tabIndex=-1;
     canvas.setAttribute('aria-hidden','true');
+    tour.setRenderer(null);
   }
 }
 load3D();
-connectWorkbench(one('#embodied'),()=>import('./scene.js'));
+
 
 function filter(flag,announce=true) {
   const articles=all('#papers article');
@@ -143,11 +163,20 @@ all('[data-filter]').forEach(b=>b.onclick=()=>filter(b.dataset.filter));
 function reveal(hash){
   const id=hash.replace(/^#/,'');
   if(ids.includes(id))filter('all',false);
+  if(id==='embodied'){
+    if(current!=='embodied')choose('embodied');
+  }else if(current==='embodied'||id==='top')choose('');
 }
-all('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>reveal(a.hash)));
+all('a[href^="#"]').forEach(a=>a.addEventListener('click',event=>{
+  if(a.hash!=='#embodied'){reveal(a.hash);return}
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  enterTour(event.detail===0);
+  if(hero.getBoundingClientRect().top< -5)hero.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+}));
 window.addEventListener('hashchange',()=>reveal(location.hash));
 filter('all',false);
-choose('');
+choose(location.hash==='#embodied'?'embodied':'');
 for(const btn of all('[data-identifier]')){
   btn.onclick=async ()=>{
     const id=btn.dataset.identifier;
@@ -221,6 +250,20 @@ document.addEventListener('html:before-export',({detail:{clone}})=>{
   clone.querySelector('body').classList.remove('viewing');
   clone.querySelector('.player').classList.remove('started');
   clone.querySelector('.model').removeAttribute('data-rendered');
+  clone.querySelector('.model').removeAttribute('data-detail');
   clone.querySelector('.hero').removeAttribute('data-interactive');
+  const section=clone.querySelector('.hero');
+  section.dataset.focus='';
+  section.setAttribute('aria-labelledby','name');
+  for(const item of section.querySelectorAll('.nav-story,.playback,.reel,.close-up,.plate,.detail-camera'))item.hidden=true;
+  for(const item of section.querySelectorAll('.fallback,.bio,.model-control,.tags,.tour-launch'))item.hidden=false;
+  for(const item of section.querySelectorAll('.reel img'))item.removeAttribute('src');
+  section.querySelector('.detail-camera').setAttribute('aria-pressed','false');
+  section.querySelector('.near').hidden=false;
+  section.querySelector('.wide').hidden=true;
+  const display=section.querySelector('canvas');
+  display.dataset.zh=originalLabel.zh;
+  display.dataset.en=originalLabel.en;
+  display.tabIndex=0;display.removeAttribute('aria-hidden');
   clone.querySelector('#notice').textContent='';
 });

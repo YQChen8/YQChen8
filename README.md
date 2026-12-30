@@ -9,7 +9,7 @@
 
 [**3D homepage ↗**](https://yqchen8.github.io/YQChen8/?lang=en) &nbsp; · &nbsp; [Demo · 0:31](https://yqchen8.github.io/YQChen8/?lang=en#benchmark) &nbsp; · &nbsp; [中文版](./README.zh-CN.md)
 
-I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). My work on **3D scene flow** tracks motion in LiDAR scans, from a turning car to a pedestrian’s swinging arm. In [**embodied AI**](https://yqchen8.github.io/YQChen8/?lang=en#embodied), I’m interested in how motion constraints guide robotic manipulation.
+I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse.sustech.edu.cn/en/). I use **3D scene flow** to track motion in LiDAR scans, from a turning car to a pedestrian’s swinging arm. My [**embodied AI**](https://yqchen8.github.io/YQChen8/?lang=en#embodied) research explores how wheeled humanoids combine sensor observations to plan a path and avoid obstacles with their whole body.
 
 ## Selected papers and preprints
 
@@ -44,10 +44,10 @@ I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse
 ## Embodied AI
 
 <p>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><img align="left" width="18%" src="./docs/assets/arm/door-60.webp" alt="3D illustration of a robot arm opening a cabinet"></a>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><strong>How does a robot open a door or a drawer?</strong></a><br>
-  Move the slider to compare the gripper’s path and wrist orientation in 3D.<br>
-  <sub>Up next &nbsp;·&nbsp; <strong>ArtiPan</strong></sub><br clear="left">
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/tour/clearance.webp"><img align="left" width="17%" src="./assets/navigation.webp" alt="A wheeled humanoid navigating around obstacles beside a miniature researcher"></picture></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><strong>How does a wheeled humanoid get under a low bar?</strong></a><br>
+  Watch the wheels steer around a cone and the torso lower to clear the bar.<br>
+  <sub>11-second 3D illustration &nbsp;·&nbsp; Select Follow for a close-up</sub><br clear="left">
 </p>
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

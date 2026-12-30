@@ -9,7 +9,7 @@
 
 [**三维学术主页 ↗**](https://yqchen8.github.io/YQChen8/?lang=zh-CN) &nbsp; · &nbsp; [演示 · 31 秒](https://yqchen8.github.io/YQChen8/?lang=zh-CN#benchmark) &nbsp; · &nbsp; [English](./README.md)
 
-我是**陈胤淇**，[南方科技大学计算机科学与工程系](https://cse.sustech.edu.cn/)博士生。我研究**三维场景流**与[**具身智能**](https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied)。从汽车转弯到行人摆臂，我用相邻两帧激光雷达点云估计每个点的运动，也关注机器人如何根据物体的运动方式调整动作。
+我是**陈胤淇**，[南方科技大学计算机科学与工程系](https://cse.sustech.edu.cn/)博士生。我研究**三维场景流**，用激光雷达点云追踪车辆转弯、行人摆臂等运动。在[**具身智能**](https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied)方向，我研究轮式人形机器人的融合导航与全身避障。
 
 ## 代表论文与预印本
 
@@ -44,10 +44,10 @@
 ## 具身智能
 
 <p>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><img align="left" width="18%" src="./docs/assets/arm/door-60.webp" alt="机械臂开柜门的三维示意"></a>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><strong>开门和拉抽屉，机械臂怎么动？</strong></a><br>
-  拖动滑块，比较夹爪的弧线和直线轨迹，观察腕关节的朝向。<br>
-  <sub>后续项目 &nbsp;·&nbsp; <strong>ArtiPan</strong></sub><br clear="left">
+  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/tour/clearance.webp"><img align="left" width="17%" src="./assets/navigation.webp" alt="研究员和轮式人形机器人在同一座微缩场景中演示避障"></picture></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><strong>轮子能过去，头和手呢？</strong></a><br>
+  轮式人形机器人先绕开锥桶，再收拢双臂、降低躯干，从横杆下通过。<br>
+  <sub>11 秒三维动画示意 &nbsp;·&nbsp; 点「近看」跟随机器人</sub><br clear="left">
 </p>
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

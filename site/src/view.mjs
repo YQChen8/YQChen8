@@ -1,5 +1,4 @@
 import { papers, experience } from './papers.mjs';
-import { maxAngle, travel } from './mechanism.mjs';
 
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pair=([zh,en],id='')=>[['zh-CN',zh],['en',en]].map(([code,text])=>
@@ -48,7 +47,7 @@ const button=(key,cn,en,draw=key)=>`<button type="button" class="tool ${key}" da
 function detail(p,i) {
   return `<div class="close-up" data-paper="${p.id}" hidden>
     <div class="overline"><span class="serial">${num(i)} / 04</span> ${p.venue}</div>
-    <h2>${p.name}</h2>
+    <h2 id="study-${p.id}">${p.name}</h2>
     <p class="question">${pair(p.question,p.id+'-question')}</p>
     <p class="abstract">${pair(p.summary,p.id+'-intro')}</p>
     <div class="ctas">
@@ -104,38 +103,75 @@ function paper(p,i,asset,portable) {
 
 function introduction(asset){
   return `<section class="hero" aria-labelledby="name" id="intro">
-    <div class="copy" aria-live="polite">
+    <span id="embodied" aria-hidden="true"></span>
+    <div class="copy">
       <div class="bio">
         <div class="overline">3D VISION &nbsp; / &nbsp; EMBODIED AI</div>
         <div class="signature"><h1 id="name">${tx('陈胤淇','Yinqi Chen','bio-heading')}</h1><span class="alternate">${tx('Yinqi Chen','陈胤淇','bio-second')}</span></div>
         <p class="position">${tx('南方科技大学计算机科学与工程系博士生','PhD student in Computer Science at SUSTech','bio-position')}</p>
-        <p class="statement">${tx('我研究三维场景流与具身智能，用激光雷达点云追踪车辆和行人的运动，也探索机器人如何根据物体的运动方式调整动作。','I study 3D scene flow and embodied AI. I track vehicles and pedestrians in LiDAR scans and explore how the motion of objects guides robotic manipulation.','bio-intro')}</p>
+        <p class="statement">${tx('我研究三维场景流，用激光雷达点云追踪车辆和行人的运动。最近，我也在探索轮式人形机器人的融合导航与全身避障。','I use 3D scene flow to track vehicles and pedestrians in LiDAR scans. I also study sensor fusion for navigation and whole-body obstacle avoidance in wheeled humanoids.','bio-intro')}</p>
         <div class="ctas">
           <a href="#papers" class="action">${tx('阅读论文','Explore papers')}${icon('down',16)}</a>
           <a href="#benchmark" class="quiet">${icon('play',21)}${tx('研究演示','Watch demo')} <span>0:31</span></a>
         </div>
       </div>
       ${papers.map(detail).join('\n')}
+      ${navigation()}
     </div>
     <div class="specimen">
       <div class="object">
         <div class="guide" aria-hidden="true"><div></div></div>
         <div class="model">
-          <img class="fallback plate" data-plate="" src="${asset('model.png')}" width="1300" height="1220" alt="${escape('Yinqi Chen with a LiDAR sensor and a model car')}">
+          <img class="fallback plate" data-plate="" src="${asset('model.png')}" width="1300" height="1220" alt="${escape('Yinqi Chen holding a LiDAR sensor, with a miniature wheeled robot and car beside him')}">
           ${papers.map(p=>`<img class="plate" data-plate="${p.id}" src="${asset(p.id+'-study.webp')}" alt="${p.name} · synthetic 3D illustration" width="1300" height="1220" loading="lazy" hidden>`).join('')}
-          <canvas data-model="${asset('researcher.glb')}" tabindex="0" role="img" aria-label="可旋转的研究员模型" data-zh="三维研究员模型。左右方向键旋转，回车键眨眼，Home 键复位。" data-en="3D researcher. Use arrow keys to rotate, Enter to wink and Home to reset."></canvas>
+          <img class="plate navigation-still" data-plate="embodied" src="${asset('tour/clearance.webp')}" loading="lazy" alt="The researcher watches a wheeled robot lower its torso to pass under a bar." width="1300" height="1220" hidden>
+          <div class="reel" hidden role="img" aria-label="轮式机器人绕开锥桶，收臂降低上身通过限高杆" data-zh="轮式机器人绕开锥桶，收臂降低上身通过限高杆" data-en="A wheeled robot goes around a cone, folds its arms and lowers its torso to pass under a bar.">
+            ${[0,1,2,3].map(n=>`<img alt="" data-frame="${n}" data-src="${asset('tour/'+n+'.webp')}" width="2600" height="2440" hidden>`).join('')}
+          </div>
+          <canvas data-model="${asset('researcher.glb')}" tabindex="0" role="img" aria-label="可旋转的研究员模型" data-zh="研究员和轮式人形机器人。点机器人观看避障，方向键旋转，回车打招呼，Home 复位。" data-en="Researcher with a wheeled humanoid. Select the robot to watch it navigate. Use arrow keys to rotate, Enter to wave and Home to reset."></canvas>
         </div>
+        <button type="button" class="detail-camera" aria-pressed="false" hidden>${icon('zoom',15)}<span class="near">${tx('近看','Follow')}</span><span class="wide" hidden>${tx('全景','Full view')}</span></button>
         <svg class="leaders" aria-hidden="true" width="100%" height="100%">${papers.map(p=>`<g data-leader="${p.id}"><path/><circle r="4.4"/></g>`).join('')}</svg>
         <div class="tags">${papers.map((p,i)=>`<button type="button" class="tag tag-${p.id}" data-choose="${p.id}" aria-pressed="false"><span>${num(i)}</span>${p.name}</button>`).join('')}</div>
       </div>
       <div class="model-control">
-        <span class="rotate-hint">${icon('rotate',20)}${tx('拖动旋转，点标签读论文','Drag to rotate · Select a paper')}</span>
+        <button class="tour-launch" aria-controls="navigation" type="button">${icon('play',18)}${tx('看机器人避障','Robot demo')}</button>
+        <span class="rotate-hint">${icon('rotate',20)}${tx('拖动旋转','Drag to rotate')}</span>
         <span class="study-hint">${icon('rotate',20)}${tx('原理示意 · 使用合成数据','Illustration · synthetic data')}</span>
-        <span class="flat-hint">${tx('选择图中标签阅读论文','Select a label to read the paper')}</span>
+        <span class="flat-hint">${tx('点标签读论文','Select a paper')}</span>
         ${button('reset','复位视角','Reset view') +button('motion','暂停动画','Pause motion','pause+resume')}
+      </div>
+      <div class="playback" hidden>
+        <button class="tour-go" type="button" aria-controls="tour-time">
+          <span data-action="play">${icon('play',20)}${tx('播放','Play')}</span>
+          <span data-action="pause" hidden>${icon('pause',19)}${tx('暂停','Pause')}</span>
+          <span data-action="again" hidden>${icon('reset',18)}${tx('重播','Replay')}</span>
+        </button>
+        <input type="range" id="tour-time" min="0" max="1100" value="0" step="1" aria-label="动画进度" data-zh="动画进度" data-en="Animation time">
+        <output for="tour-time" aria-live="off">0:00 / 0:11</output>
+        ${button('recenter','复位视角','Reset view','rotate')}
       </div>
     </div>
   </section>`;
+}
+
+function navigation(){
+  return `<div class="nav-story" id="navigation" hidden>
+    <div class="overline">EMBODIED AI &nbsp; / &nbsp; ${tx('动画示意','Illustration')}</div>
+    <h2 id="navigation-title">${tx('轮式人形机器人','Wheeled humanoid','embodied-heading')}</h2>
+    <p class="navigation-intro">${tx('轮子能过去，头和手呢？机器人把地面和高处的障碍信息结合起来，同时规划底盘路线和上身姿态。','Can the head and arms clear a path that fits the wheels? Combining observations at different heights lets the robot plan its route and posture together.','embodied-intro')}</p>
+    <div class="chapters" role="group" aria-label="分段查看" data-zh="分段查看" data-en="Jump to a movement">
+      <button type="button" data-cue="1.85"><small>01</small>${tx('绕开锥桶','Steer around')}</button>
+      <button type="button" data-cue="5.95"><small>02</small>${tx('收臂降身','Duck under')}</button>
+      <button type="button" data-cue="10.24"><small>03</small>${tx('起身挥手','Rise and wave')}</button>
+    </div>
+    <div class="phase-note" aria-live="polite" aria-atomic="true">
+      <p>${tx('前方出现锥桶。四个车轮分别调整方向，沿弧线绕开它。','The base detects the cone. Each wheel steers independently as the robot curves around it.','embodied-steer')}</p>
+      <p hidden>${tx('头顶的传感器发现横杆。机器人收拢双臂，降低躯干，从杆下通过。','A low bar blocks the space above the wheels. The robot tucks its arms in and lowers its torso to pass underneath.','embodied-duck')}</p>
+      <p hidden>${tx('通过横杆后，机器人直起身子，转身向研究员挥手。','Once clear of the bar, the robot rises, turns and waves to the researcher.','embodied-wave')}</p>
+    </div>
+    <button type="button" class="back">${icon('left',16)}${tx('返回简介','Back to profile')}</button>
+  </div>`;
 }
 function benchmark(asset){
   return `<section class="benchmark" id="benchmark" aria-labelledby="bench-title">
@@ -157,45 +193,6 @@ function benchmark(asset){
     </figure>
   </section>`;
 }
-function embodied(asset){
-  const frames=['door','drawer'].flatMap(kind=>[0,20,40,60,80,100].map(value=>{
-    const initial=kind==='door'&&value===60;
-    return `<img data-pose="${kind}-${value}" ${initial?'src':'data-src'}="${asset('arm/'+kind+'-'+value+'.webp')}" width="972" height="672" loading="lazy" draggable="false" alt=""${initial?'':' hidden'}>`;
-  }));
-  return `<section id="embodied" aria-labelledby="embodied-title" data-kind="door" data-degrees="${maxAngle}" data-centimetres="${travel*10}">
-    <div class="embodied-copy">
-      <div class="overline">ROBOT MANIPULATION</div>
-      <h2 id="embodied-title">${tx('具身智能','Embodied AI','embodied-heading')}</h2>
-      <p class="embodied-question">${tx('同样是抓住把手，开柜门和拉抽屉时，机械臂该走怎样的轨迹？','A cabinet door and a drawer have the same handle. How should a robot pull each one?','embodied-question')}</p>
-      <div class="mechanisms" role="group" aria-label="选择操作" data-zh="选择操作" data-en="Choose an action">
-        <button type="button" data-mechanism="door" aria-pressed="true">${tx('开柜门','Cabinet door')}</button>
-        <button type="button" data-mechanism="drawer" aria-pressed="false">${tx('拉抽屉','Drawer')}</button>
-      </div>
-      <div class="explanation" aria-live="polite" aria-atomic="true">
-        <p data-rule="door">${tx('柜门绕铰链转动。夹爪沿圆弧移动，机械臂的腕关节也随门板转向。','A door pivots about its hinge. The gripper follows an arc while the wrist turns with the door.','hinge-note')}</p>
-        <p data-rule="drawer" hidden>${tx('抽屉沿滑轨移动。夹爪沿直线向外拉，腕关节保持原来的朝向。','A drawer slides on rails. The gripper moves in a straight line and the wrist keeps its orientation.','rail-note')}</p>
-      </div>
-      <div id="artipan" class="up-next"><span>${tx('后续项目','Up next')}</span><strong>ArtiPan</strong></div>
-    </div>
-    <figure class="arm-example">
-      <div class="arm-stage" role="img" aria-describedby="arm-caption" aria-label="机械臂抓住柜门把手" data-zh="机械臂抓住柜门把手" data-en="Robot arm holding a cabinet handle">
-        ${frames.join('\n        ')}
-        <canvas aria-hidden="true"></canvas>
-      </div>
-      <div class="arm-controls">
-        <button type="button" class="arm-go" aria-controls="arm-travel">${icon('play',18)}
-          <span data-action="open">${tx('打开','Open')}</span><span data-action="close" hidden>${tx('合上','Close')}</span>
-        </button>
-        <label for="arm-travel" class="arm-range">
-          <input type="range" id="arm-travel" min="0" max="100" value="60" step="1" aria-label="开合程度" data-zh="开合程度" data-en="Opening amount">
-        </label>
-        <output for="arm-travel" aria-live="off">42°</output>
-      </div>
-      <figcaption id="arm-caption">${tx('交互示意 · 拖动滑块，观察把手在桌面上的橙色投影轨迹。','Interactive illustration · Move the slider to trace the handle’s path on the table.','arm-caption')}</figcaption>
-    </figure>
-  </section>`;
-}
-
 export function body(asset,portable) {
   const nav=`<nav data-zh="主导航" data-en="Main navigation" aria-label="主导航">
       <a href="#papers">${tx('论文','Papers')}</a>
@@ -223,7 +220,6 @@ export function body(asset,portable) {
           ${papers.map((p,i)=>paper(p,i,asset,portable)).join('\n')}
         </section>
         ${benchmark(asset)}
-        ${embodied(asset)}
         <section id="about" aria-labelledby="about-title">
           <h2 id="about-title">${tx('教育与经历','Background','about-title')}</h2>
           <ol>${experience.map((entry,i)=>`<li><span class="when">${Array.isArray(entry.time)?pair(entry.time):entry.time+(!entry.time.endsWith('–')?'':' '+tx('至今','present'))}</span>

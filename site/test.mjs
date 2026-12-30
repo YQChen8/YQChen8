@@ -3,8 +3,9 @@ import {readFileSync, existsSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import test from 'node:test';
-import {Vector3,Box3} from 'three';
-import {arm,gripLocal,hinge,maxAngle,poseAt,shoulder,toWrist,travel} from './src/mechanism.mjs';
+import {AnimationMixer,LoopOnce,Vector3,Box3} from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {blinkAt, poseLid} from './src/blink.mjs';
 import {papers} from './src/papers.mjs';
 
@@ -55,85 +56,69 @@ test('Page anchors, scripts, font URLs and local media resolve', () => {
   assert.equal(model.readUInt32LE(8), model.length);
 });
 
-test('The interactive workbench is separate from publications and includes offline poses', () => {
-  const panel = html.match(/<section id="embodied"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert.ok(panel);
-  assert.ok(panel.includes('data-degrees="'+maxAngle+'"'));
-  assert.ok(panel.includes('data-centimetres="'+travel*10+'"'));
-  assert.equal((panel.match(/data-pose=/g)||[]).length, 12);
-  for (const kind of ['door','drawer']) {
-    for (let i=0;i<=100;i+=20) {
-      const file='assets/arm/'+kind+'-'+i+'.webp';
-      assert.ok(panel.includes(file));
-      const photo=readFileSync(resolve(docs,file));
-      assert.equal(photo.subarray(8,12).toString(),'WEBP');
-    }
+test('The hero contains the whole navigation study, with one canvas and a still sequence', () => {
+  const hero=html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
+  assert.equal((html.match(/<canvas\b/g)||[]).length,1);
+  assert.equal((hero.match(/data-choose="/g)||[]).length,4);
+  assert.equal((hero.match(/data-frame="/g)||[]).length,4);
+  assert.equal((hero.match(/data-cue="/g)||[]).length,3);
+  for(const marker of ['id="embodied"','class="tour-launch"','id="navigation"','id="tour-time"','class="detail-camera"'])
+    assert.ok(hero.includes(marker),marker);
+  assert.ok(html.includes('href="#embodied"'));
+  for(const f of ['0','1','2','3','clearance']){
+    const webp=readFileSync(resolve(docs,'assets/tour/'+f+'.webp'));
+    assert.equal(webp.subarray(8,12).toString(),'WEBP');
   }
-  const upcoming = panel.match(/<div id="artipan"[^>]*>(.*?)<\/div>/)?.[1];
-  assert.match(upcoming, /ArtiPan/);
-  assert.doesNotMatch(upcoming, /href|arxiv|DOI/i);
-  for (const article of articles.values()) assert.doesNotMatch(article, /ArtiPan/i);
+});
+
+const bytes=readFileSync(resolve(docs,'assets/researcher.glb'));
+const raw=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length);
+const doc=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString());
+test('Researcher, plinth and wheeled robot are children of a single self-contained scene',()=>{
+  assert.equal(doc.scenes.length,1);
+  assert.equal(doc.scenes[0].nodes.length,1);
+  const root=doc.nodes[doc.scenes[0].nodes[0]];
+  assert.deepEqual(root.children.map(n=>doc.nodes[n].name).sort(),['Crossing','Plinth','Scout','body']);
+  assert.ok(doc.buffers.every(b=>!b.uri));
+  assert.ok(!doc.images&&!doc.textures);
+  const clips=Object.fromEntries(doc.animations.map(c=>[c.name,c]));
+  assert.deepEqual(Object.keys(clips).sort(),['Idle','Navigation','Wave']);
+  const targets=new Set(clips.Navigation.channels.map(c=>doc.nodes[c.target.node].name));
+  for(const id of ['head','leftLid','rightLid','Scout','Lift','Chest','Visor','LeftArm','RightArm','LeftElbow','RightElbow','Crossing'])
+    assert.ok(targets.has(id),id);
+  for(const wheel of ['LeftFront','LeftRear','RightFront','RightRear']){
+    assert.ok(targets.has('Steer'+wheel));
+    assert.ok(targets.has('Drive'+wheel));
+  }
+});
+
+test('The animated robot bends under the bar, then rises across from its starting point',async()=>{
+  const {scene,animations}=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(raw,'');
+  const model=n=>scene.getObjectByName(n);
+  const nav=animations.find(a=>a.name==='Navigation');
+  assert.equal(nav.duration,11);
+  const mixer=new AnimationMixer(scene);
+  const action=mixer.clipAction(nav);
+  action.setLoop(LoopOnce,1);action.clampWhenFinished=true;
+  action.play();action.paused=true;
+  const at=t=>{
+    action.time=t;mixer.update(0);scene.updateMatrixWorld(true);
+    return {centre:model('Scout').getWorldPosition(new Vector3()),
+      height:new Box3().setFromObject(model('Visor'),true).max.y,
+      lift:model('Lift').scale.y,gaze:model('head').rotation.y};
+  };
+  const start=at(0),toward=at(2),around=at(4.35),under=at(6),end=at(11);
+  assert.ok(start.centre.x>1&&end.centre.x< -1);
+  assert.ok(around.centre.z>1.49&&under.centre.z>1.1);
+  assert.ok(under.height<1.17&&under.lift<.25);
+  assert.ok(end.height>under.height+.16&&start.height>under.height+.16);
+  assert.ok(toward.gaze>.25&&end.gaze<-.25);
+  const back=at(6);
+  assert.ok(back.centre.distanceTo(under.centre)<1e-5);
+  assert.ok(Math.abs(under.height-back.height)<1e-5);
 });
 
 const close = (a,b) => assert.ok(Math.abs(a-b)<1e-8, `${a} vs ${b}`);
-const up = new Vector3(0,1,0);
-
-test('At every opening the same jaws follow the handle, with two rigid links and a moving wrist', () => {
-  const start=hinge.clone().add(gripLocal);
-  for (const kind of ['door','drawer']) {
-    let previous;
-    for (let i=0;i<=200;i++) {
-      const t=i/200;
-      const {elbow,wrist,contact,normal,yaw,pivot,baseYaw}=poseAt(kind,t);
-      close(elbow.distanceTo(shoulder),arm[0]);
-      close(elbow.distanceTo(wrist),arm[1]);
-      close(wrist.clone().addScaledVector(normal,-toWrist).distanceTo(contact),0);
-      close(contact.clone().sub(pivot).applyAxisAngle(up,-yaw).distanceTo(gripLocal),0);
-      close(wrist.clone().sub(shoulder).applyAxisAngle(up,-baseYaw).z,0);
-      if(kind==='door') {
-        close(contact.distanceTo(hinge),gripLocal.length());
-        close(normal.angleTo(new Vector3(0,0,1)),t*maxAngle*Math.PI/180);
-        close(pivot.distanceTo(hinge),0);
-      } else {
-        close(contact.x,start.x);
-        close(contact.y,start.y);
-        close(contact.z-start.z,travel*t);
-        close(normal.z,1);
-        close(yaw,0);
-      }
-      if(previous)assert.ok(previous.distanceTo(elbow)<.03);
-      previous=elbow;
-    }
-  }
-});
-
-test('Sampled links and joints clear the moving panel, drawer tray, housing and table', () => {
-  // Conservative envelopes for the parts in workbench.js, in their own local frames.
-  const housing=new Box3(new Vector3(-.008,.12,-1.535),new Vector3(2.03,1.85,-.015));
-  const panel=new Box3(new Vector3(.01,-.70,-.081),new Vector3(1.76,.70,.088));
-  const tray=new Box3(new Vector3(.15,.26,-1.35),new Vector3(1.86,1.10,0));
-  for(const kind of ['door','drawer']) for(let i=0;i<=200;i++){
-    const t=i/200;
-    const {elbow,wrist,pivot,yaw}=poseAt(kind,t);
-    const check=(point,radius)=>{
-      const local=point.clone().sub(pivot).applyAxisAngle(up,-yaw);
-      assert.ok(point.y>radius);
-      assert.ok(housing.distanceToPoint(point)>radius);
-      assert.ok(panel.distanceToPoint(local)>radius,kind+' panel at '+t);
-      if(kind==='drawer'){
-        const offset=point.clone().sub(new Vector3(0,0,t*travel));
-        assert.ok(tray.distanceToPoint(offset)>radius);
-      }
-    };
-    check(shoulder,.41);
-    check(elbow,.35);
-    check(wrist,.24);
-    for(let j=0;j<=40;j++){
-      check(shoulder.clone().lerp(elbow,j/40),.34);
-      check(elbow.clone().lerp(wrist,j/40),.31);
-    }
-  }
-});
 
 test('Each independent eyelid has three compatible shapes and a smooth close', () => {
   const raw=readFileSync(resolve(docs,'assets/researcher.glb'));

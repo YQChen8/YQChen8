@@ -1,6 +1,7 @@
+import {sensing} from './sensing.js';
 import {walker,trackSamples} from './motion.js';
 import * as T from 'three';
-import {group,box,line,cylinder,loft,paint,ink,TAU,softSpot,random,batch} from './shapes.js';
+import {group,box,cylinder,loft,paint,ink,TAU,softSpot,random,batch} from './shapes.js';
 import {researcher} from './figure.js';
 import {studies} from './studies.js';
 
@@ -51,50 +52,19 @@ function car(parent,green=false) {
   return car;
 }
 
-function plinth(root) {
-  const cork=paint('#dce7df',.76),ivory=paint('#faf6e5'),slate=paint('#406069'),brass=paint('#cb6639');
-  const asphalt=paint('#9eb8b4'),mint=paint('#09776e'),white=paint('#f4f5e6');
-  cylinder(root,slate,0,-.18,0,1.32,.078,1.282,80);
-  cylinder(root,cork,0,-.105,0,1.5,.122,1.448,84);
-  cylinder(root,mint,0,-.058,0,1.504,.032,1.504,84);
-  cylinder(root,ivory,0,-.022,0,1.501,.039,1.501,84);
-  cylinder(root,asphalt,0,-.001,0,1.403,.004,1.403,84);
-  cylinder(root,cork,0,.002,0,.758,.007,.782,80);
-  const arc=(r,from,to,color,width)=>{
-    const xy=Array.from({length:16},(_,i)=>{const a=from+(to-from)*i/15;return [r*Math.sin(a),.006,r*Math.cos(a)]});
-    line(root,color,xy,width,24);
-  };
-  for(let i=0;i<29;i++)arc(1.067,i*TAU/29,(i+.5)*TAU/29,white,.011);
-  for(let i=0;i<6;i++)arc(1.365,i*TAU/6,(i+1)*TAU/6,white,.01);
-  for(let i=0;i<5;i++){
-    const mark=group(root);
-    mark.rotation.y=.89+i*.084;
-    box(mark,white,0,.006,1.077,.055,.01,.388);
-  }
-  for(let i=0;i<36;i++){
-    const p=group(root);
-    p.rotation.y=i*TAU/36;
-    box(p,i%9===0?brass:ivory,0,-.094,1.493,.008,.036,.007);
-  }
-  for(const d of [-1,1])softSpot(root,d*.377,.012,.095,1.078,1.272,.66);
-  softSpot(root,0,.008,0,2.49,2.01,.36);
-  softSpot(root,0,-.225,0,4.1,3.88,.4);
-  softSpot(root,.17,-.226,-.02,5.2,4.4,.14);
-}
-
 function returns(root) {
   // Simulated LiDAR traces with two acquisition times and a small track box.
   const rnd=random(138),points=[],colors=[];
   const emit=(x,y,z,color)=>{points.push(x,y,z);colors.push(...new T.Color(color).toArray())};
   for(let i=0;i<690;i++){
-    const a=rnd()*4.4+1.12,r=.94+rnd()*.65;
+    const a=rnd()*4.4+1.22,r=1.38+rnd()*.504;
     const x=Math.sin(a)*r, z=Math.cos(a)*r;
     const h=(.035+.078*(i%6)+.011*rnd())*(1.1-.37*z);
     emit(x,h,z,i%11===0?'#e27343':i%2===0?'#5e9d97':'#1e7773');
   }
   for(let i=0;i<158;i++){
     const t=rnd()*TAU,k=i%2,r=.129+k*.059+.007*rnd();
-    emit(1.191+r*Math.sin(t),2.21+k*.037,.483+r*.83*Math.cos(t),i%17===0?'#d35b2f':'#138f89');
+    emit(1.058+r*Math.sin(t),2.21+k*.037,.135+r*.83*Math.cos(t),i%17===0?'#d35b2f':'#138f89');
   }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
@@ -107,7 +77,7 @@ function returns(root) {
   const frame=new T.LineSegments(corners,new T.LineBasicMaterial({
     color:'#d3622f',transparent:true,opacity:.74,depthWrite:false
   }));
-  frame.position.set(-.734,.31,.801);
+  frame.position.set(-1.136,.262,.84);frame.scale.setScalar(.84);
   frame.rotation.y=.49;
   root.add(frame);
   return traces;
@@ -115,26 +85,48 @@ function returns(root) {
 
 export async function createModel(scene,source) {
   const portrait=group(scene);
-  const base=group(portrait);
-  plinth(base);
-  car(base);
-  batch(base);
-  const cloud=returns(base);
+  const papers=group(portrait);
+  const vehicle=car(papers);
+  vehicle.position.set(-1.136,.015,.84);
+  vehicle.scale.setScalar(.84);
+  batch(papers);
+  const cloud=returns(papers);
   const figure=await researcher(source);
-  figure.scene.position.y=.015;
   portrait.add(figure.scene);
+  for(const d of [-1,1])softSpot(portrait,d*.377-.133,.018,-.253,1.078,1.272,.64);
+  softSpot(portrait,-.133,.012,-.348,2.49,2.01,.33);
+  softSpot(portrait,0,-.254,0,5.32,5.07,.37);
+  softSpot(portrait,.17,-.256,-.02,6.37,5.8,.13);
+  const shade=softSpot(portrait,0,.021,0,1.16,1.012,.69);
+  const demo=group(portrait);
+  softSpot(demo,.518,.011,.936,.6,.564,.48);
+  softSpot(demo,-.505,.012,.572,.66,.69,.46);
+  const scan=sensing(demo,figure.robot,figure.travel);
   const display=studies(scene,car,figure.scene.getObjectByName('sensor'));
-  const walk=walker(portrait),track=trackSamples(portrait);
+  const lidar=group(portrait,-.133,0,-.348);
+  const walk=walker(lidar),track=trackSamples(papers);
+  demo.visible=false;
   return {
-    head:figure.head,eyes:figure.eyes,
+    head:figure.head,eyes:figure.eyes,robot:figure.robot,
     select(id){
-      portrait.visible=!id;
-      display.select(id);
+      demo.visible=id==='embodied';
+      portrait.visible=!id||demo.visible;
+      papers.visible=!id;
+      display.select(demo.visible?'':id);
     },
-    update(sec){
+    update(sec,since,progress){
       if(!portrait.visible){display.update(sec);return}
-      cloud.material.opacity=.84+.105*Math.sin(sec*1.8);
-      walk(sec);track(sec);
+      figure.pose(sec,since,progress);
+      shade.position.x=figure.robot.position.x;
+      shade.position.z=figure.robot.position.z;
+      shade.rotation.z=figure.robot.rotation.y;
+      walk(progress===null?sec:progress*11);
+      demo.visible=progress!==null&&progress>.04;
+      if(demo.visible)scan(progress*11);
+      if(papers.visible){
+        cloud.material.opacity=.84+.105*Math.sin(sec*1.8);
+        track(sec);
+      }
     }
   };
 }

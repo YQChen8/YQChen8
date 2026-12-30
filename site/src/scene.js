@@ -4,16 +4,17 @@ import {V} from './shapes.js';
 import {blinkAt,poseLid} from './blink.mjs';
 
 // [target x, y, z, visible height, azimuth, elevation] for the four studies.
-const overview=[.03,1.746,0,5.14,.169,.139];
+const overview=[.01,1.705,.02,5.305,.122,.136];
 const stops={
+  embodied:[-.013,1.642,.15,5.588,-.339,.221],
   semanticflow:[0,.324,0,4.81,-.324,.649],
   meshbind:[0,1.923,0,4.86,.432,.144],
   'ssf-pan':[0,.439,0,4.8,.717,.511],
   bitrack:[0,.39,0,4.8,-.211,.367]
 };
 const anchors={
-  semanticflow:[-.506,1.346,.402],meshbind:[1.191,2.636,.483],
-  'ssf-pan':[-.838,.322,.809],bitrack:[.79,.272,.753]
+  semanticflow:[-.639,1.346,.054],meshbind:[1.058,2.636,.135],
+  'ssf-pan':[-1.187,.278,.833],bitrack:[.183,.271,1.446]
 };
 
 export async function stage(host,update=()=>{},staticFrame=false) {
@@ -35,10 +36,10 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const focus=V(0,0,0),normal=V(0,0,0);
   let pose=[...overview],goal=[...overview],last=0,raf=0;
-  let visible=true,drag=null,inertia=0,stopped=staticFrame,first=performance.now();
+  let visible=true,drag=null,inertia=0,stopped=staticFrame,sec=0,progress=0;
   let width=0,height=0,selected='';
   let gazeX=0,gazeY=0,aimX=0,aimY=0;
-  let greet=-10;
+  let greet=-10,closeUp=false,magnification=0;
   function look(e) {
     if(e.pointerType==='touch'||drag||selected)return;
     const rect=canvas.getBoundingClientRect();
@@ -60,7 +61,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   function draw(t,force=false){
     const jump=stopped || reduced.matches;
     const dt=Math.min(.075,(t-last)/1000||.016);
-    if(!force && !drag && dt<.033 && !jump){request();return}
+    if(!force && !drag && dt<.033 && !jump&&selected!=='embodied'){request();return}
     last=t;
     if(!drag && !jump && Math.abs(inertia)>.001){
       goal[4]+=inertia*dt;
@@ -72,12 +73,20 @@ export async function stage(host,update=()=>{},staticFrame=false) {
       pose[j]+=(goal[j]-pose[j])*k;
       if(Math.abs(goal[j]-pose[j])>.0004)changing=true;
     }
-    const sec=jump?0:(t-first)/1000;
+    const touring=selected==='embodied';
+    if(!jump&&!touring)sec+=Math.max(0,dt);
     const idle=jump||selected||drag?0:Math.sin(sec*.57)*.041;
-    const [x,y,z,span,az,el]=pose;
+    const since=jump?20:sec-greet;
+    model.update(sec,since,touring?progress:null);
+    const enlarged=Number(touring&&closeUp);
+    magnification+=(enlarged-magnification)*(jump?1:1-Math.exp(-8*dt));
+    if(Math.abs(magnification-enlarged)>.0003)changing=true;
+    const [x,y,z,heightAtRest,az,el]=pose;
+    const point=model.robot.position;
+    const span=T.MathUtils.lerp(heightAtRest,2.185,magnification);
     const vertical=span*Math.max(1,.81/camera.aspect);
     const dist=(vertical/2)/Math.tan(camera.fov*Math.PI/360);
-    focus.set(x,y,z);
+    focus.set(x,y,z).lerp(normal.set(point.x,.663,point.z),magnification);
     camera.position.set(Math.sin(az+idle)*Math.cos(el), Math.sin(el), Math.cos(az+idle)*Math.cos(el)).multiplyScalar(dist).add(focus);
     camera.lookAt(focus);
     camera.updateMatrixWorld();
@@ -85,19 +94,20 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     const ease=jump?1:1-Math.exp(-6*dt);
     gazeX+=(aimX*follow-gazeX)*ease;
     gazeY+=(aimY*follow-gazeY)*ease;
-    const since=sec-greet;
-    const nod=jump||since>1.1?0:Math.sin(since*10)*Math.exp(-3.2*since);
-    model.head.rotation.set(-.017+.01*Math.sin(sec*1.17)+gazeY*.088+.183*nod,
-      .062+Math.sin(sec*.86)*.034+gazeX*.19,.039+.008*Math.sin(sec*1.32));
-    const blink=jump?0:blinkAt((sec+1.15)%5.12-.148,.023,.098);
-    const wink=jump?0:blinkAt(since-.176,.055,.121);
-    for(const lid of model.eyes){
-      const closure=lid.name==='leftLid'?Math.max(wink,blink):blink;
-      lid.visible=closure>0;
-      poseLid(lid.morphTargetInfluences,closure);
+    const r=model.head.rotation;
+    const original=r.clone();
+    if(!selected){
+      r.x+=gazeY*.081;r.y+=gazeX*.181;
+      if(since>2.5){
+        const blink=jump?0:blinkAt((sec+1.15)%5.12-.148,.023,.098);
+        for(const lid of model.eyes){
+          lid.visible=blink>0;
+          poseLid(lid.morphTargetInfluences,blink);
+        }
+      }
     }
-    model.update(sec);
     renderer.render(scene,camera);
+    r.copy(original);
     if(!selected){
       const projected={};
       for(const [id,pt] of Object.entries(anchors)){
@@ -106,8 +116,8 @@ export async function stage(host,update=()=>{},staticFrame=false) {
       }
       update(projected,selected,width,height);
     }
-    host.dataset.rendered='true';
-    if(!jump || changing)request();
+    if(host.dataset.rendered!=='true')host.dataset.rendered='true';
+    if((!jump&&!touring)||changing||Math.abs(inertia)>.001&&!jump)request();
   }
   function request(){
     if(!visible || document.hidden || raf || staticFrame)return;
@@ -116,8 +126,11 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   function select(id=''){
     const from=selected;
     selected=stops[id]?id:'';
+    if(closeUp)setDetail(false);
+    if(!selected)magnification=0;
     model.select(selected);
-    if(from!==selected){
+    const shared=(!from||from==='embodied')&&(!selected||selected==='embodied');
+    if(from!==selected&&!shared){
       if(!staticFrame&&!stopped&&!reduced.matches)canvas.animate?.(
         [{opacity:.04},{opacity:1}],{duration:310,easing:'ease-out'});
       pose=[...(stops[selected] || overview)];
@@ -127,8 +140,14 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     inertia=0;
     const tau=2*Math.PI;
     goal[4]+=Math.round((pose[4]-goal[4])/tau)*tau;
-    if(staticFrame)draw(performance.now(),true);
+    if(staticFrame||stopped||reduced.matches)draw(performance.now(),true);
     else request();
+  }
+  function setDetail(value){
+    closeUp=!!value;
+    host.dataset.detail=String(closeUp);
+    host.dispatchEvent(new CustomEvent('robot-view',{detail:closeUp}));
+    request();
   }
   function move(d){
     inertia=0;goal[4]+=d;request();
@@ -149,11 +168,26 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     drag.x=e.clientX;drag.t=e.timeStamp;
     request();
   });
+  function robotHit(event){
+    const rect=canvas.getBoundingClientRect();
+    const pointer=new T.Vector2((event.clientX-rect.left)/width*2-1,1-(event.clientY-rect.top)/height*2);
+    const ray=new T.Raycaster();
+    ray.setFromCamera(pointer,camera);
+    const bounds=new T.Box3().setFromObject(model.robot,true).expandByScalar(.038);
+    if(!ray.ray.intersectsBox(bounds))return false;
+    // Ignore the broad box if the person is in front of the robot after rotation.
+    const hit=ray.intersectObjects([model.robot,model.head.parent],true)[0];
+    if(!hit)return true;
+    for(let node=hit.object;node;node=node.parent)if(node===model.robot)return true;
+    return false;
+  }
   function release(e) {
     if(!drag || e.pointerId!==drag.pointer)return;
     if(e.timeStamp-drag.t>90)inertia=0;
-    if(e.type==='pointerup' && !selected && Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5){
-      greet=(performance.now()-first)/1000;
+    if(e.type==='pointerup' && (!selected||selected==='embodied') && Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5){
+      if(selected==='embodied')setDetail(!closeUp);
+      else if(robotHit(e))host.dispatchEvent(new CustomEvent('robot-tour'));
+      else greet=sec;
       inertia=0;
     }
     drag=null;host.dataset.dragging='false';request();
@@ -161,7 +195,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   for(const event of ['lostpointercapture','pointerup','pointercancel'])canvas.addEventListener(event,release);
   canvas.addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-.35:.35)}
-    else if(e.key==='Enter'){e.preventDefault();greet=(performance.now()-first)/1000;request()}
+    else if(e.key==='Enter'){e.preventDefault();if(selected==='embodied')setDetail(!closeUp);else greet=sec;request()}
     else if(e.key==='Home'){e.preventDefault();select(selected)}
   });
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();visible=false;host.dataset.rendered='false'});
@@ -171,7 +205,11 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   document.addEventListener('visibilitychange',request);
   reduced.addEventListener('change',request);
   resize();request();
-  return {select,move,pause(value){stopped=value;request()},metrics:()=>renderer.info.render};
+  function navigate(value){
+    progress=T.MathUtils.clamp(value,0,1);
+    if(selected!=='embodied')return;
+    if(staticFrame||reduced.matches||stopped)draw(performance.now(),true);
+    else request();
+  }
+  return {select,move,navigate,setDetail,pause(value){stopped=value;request()},metrics:()=>renderer.info.render};
 }
-
-export {workbench} from './workbench.js';
