@@ -218,19 +218,19 @@ test('Each independent eyelid has three compatible shapes and a smooth close', (
   }
 });
 
-test('Industry roles stay below the papers and separate from the Ascend research project', () => {
+test('Keep the selected industry and education entries below the papers in both languages', () => {
   const industry = html.match(/<section id="industry"[\s\S]*?<\/section>/)[0];
   const education = html.match(/<section id="education"[\s\S]*?<\/section>/)[0];
   assert.ok(html.indexOf('id="bitrack"') < html.indexOf('id="industry"'));
   assert.ok(html.indexOf('id="industry"') < html.indexOf('id="education"'));
-  assert.equal((industry.match(/<li id=/g) || []).length, 2);
+  const entries = section => [...section.matchAll(/<li id="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(entries(industry), ['robotics', 'huawei']);
   for (const item of ['某具身智能公司', '感知', '激光雷达导航避障', '肢体姿态', '手肘', 'LiDAR', 'elbow',
     '华为技术有限公司', '云核心', 'Java', 'Dongguan', 'intern', '2019 年 7–10 月', 'Jul – Oct 2019'])
     assert.ok(industry.includes(item), item);
-  assert.doesNotMatch(industry,/Ascend|昇腾/);
-  assert.match(education,/自主巡视机器人/);
-  assert.match(education,/Huawei Ascend/);
-  assert.equal((education.match(/<li id=/g) || []).length, 5);
+  assert.deepEqual(entries(education), ['phd', 'lab', 'bachelors']);
+  for (const item of ['博士在读', 'PhD student', '实验室工程师', 'Laboratory engineer', '学士', 'Bachelor'])
+    assert.ok(education.includes(item), item);
   const ids=[...html.matchAll(/data-edit-id="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size, ids.length);
 });

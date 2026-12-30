@@ -71,12 +71,6 @@ export const experience=[
   { id: 'lab', time:['2023 至今','2023 – present'], title:['南方科技大学 · 实验室工程师','Laboratory engineer · SUSTech'],
     text:['在全球城市文明典范研究院开发和部署科研智能体，维护信息化平台，为至少五个研究团队提供技术支持。',
       'I build and deploy AI agents for research, maintain the institute’s computing platform and support at least five research teams.'] },
-  { id: 'ascend', time:['2022 年 8–10 月','Aug – Oct 2022'], title:['自主巡视机器人 · 华为昇腾平台','Autonomous patrol robot · Huawei Ascend'],
-    text:['参与设计一台能检测排队间距并在人群过密时发出提醒的巡视机器人。我开发了图形界面，并完成前后端联调。',
-      'I helped design a patrol robot that monitored spacing in queues and warned people when they stood too close together. I built its graphical interface and tested it with the backend.'] },
-  { id: 'advising', time:['2020 – 2022','2020 – 2022'], title:['南方科技大学 · 毕业年级辅导员','Student advisor · SUSTech'],
-    text:['为两百多名毕业年级学生提供日常支持，指导四个学生组织。',
-      'I advised more than 200 students in their final year and worked with four student organizations.'] },
   { id: 'bachelors', time:['2016 – 2020','2016 – 2020'], title:['南方科技大学 · 计算机科学与技术学士','Bachelor’s degree in Computer Science · SUSTech'],
     text:['2019 年参加新加坡国立大学远程机器人与深度学习暑期项目。',
       'In 2019 I joined a summer program in tele-robotics and deep learning at the National University of Singapore.'] }
