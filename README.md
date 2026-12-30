@@ -57,7 +57,7 @@ I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse
   <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/tour/clearance.webp"><img align="left" width="17%" src="./assets/navigation.webp" alt="A wheeled humanoid navigating around obstacles beside a miniature researcher"></picture></a>
   <a href="https://yqchen8.github.io/YQChen8/?lang=en#embodied"><strong>How does a wheeled humanoid get under a low bar?</strong></a><br>
   Watch the wheels steer around a cone and the torso lower to clear the bar.<br>
-  <sub>Plays automatically on the homepage &nbsp;·&nbsp; Select Step through for a closer look</sub><br clear="left">
+  <sub>The 22-second animation loops on the homepage.</sub><br clear="left">
 </p>
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

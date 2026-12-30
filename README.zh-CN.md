@@ -57,7 +57,7 @@
   <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./docs/assets/tour/clearance.webp"><img align="left" width="17%" src="./assets/navigation.webp" alt="研究员和轮式人形机器人在同一座微缩场景中演示避障"></picture></a>
   <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#embodied"><strong>轮子能过去，头和手呢？</strong></a><br>
   轮式人形机器人先绕开锥桶，再收拢双臂、降低躯干，从横杆下通过。<br>
-  <sub>首页自动循环演示 &nbsp;·&nbsp; 点「动作分解」查看避障细节</sub><br clear="left">
+  <sub>首页自动循环演示，每次往返 22 秒。</sub><br clear="left">
 </p>
 
 <!-- Layout reference: [Personal Homepage Skill](https://github.com/shengjidaguai-china/personal-homepage-skill) by powerycy. Original LiDAR illustrations. -->

@@ -73,15 +73,15 @@ test('Page anchors, scripts, font URLs and local media resolve', () => {
   assert.equal(model.readUInt32LE(8), model.length);
 });
 
-test('The hero contains the whole navigation study, with one canvas and a still sequence', () => {
+test('The homepage and robot links share one automatic scene without a separate player', () => {
   const hero=html.match(/<section class="hero"[\s\S]*?<\/section>/)[0];
   assert.equal((html.match(/<canvas\b/g)||[]).length,1);
   assert.equal((hero.match(/data-choose="/g)||[]).length,4);
   assert.equal((hero.match(/data-frame="/g)||[]).length,8);
-  assert.equal((hero.match(/data-cue="/g)||[]).length,3);
-  for(const marker of ['id="embodied"','class="tour-launch"','id="navigation"','id="tour-time"','class="detail-camera"'])
-    assert.ok(hero.includes(marker),marker);
-  assert.ok(html.includes('href="#embodied"'));
+  assert.match(hero,/class="specimen" id="embodied"/);
+  assert.match(hero,/class="tool motion"/);
+  assert.doesNotMatch(hero,/data-cue=|type="range"|aria-controls="navigation"|class="nav-story"|class="tour-launch"|class="detail-camera"/);
+  assert.doesNotMatch(html,/href="#embodied"/);
   for(const f of ['0','1','2','3','4','5','6','7','clearance']){
     const webp=readFileSync(resolve(docs,'assets/tour/'+f+'.webp'));
     assert.equal(webp.subarray(8,12).toString(),'WEBP');

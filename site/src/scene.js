@@ -6,7 +6,6 @@ import {blinkAt,poseLid} from './blink.mjs';
 // [target x, y, z, visible height, azimuth, elevation] for the four studies.
 const overview=[0,1.641,.12,5.455,-.283,.192];
 const stops={
-  embodied:overview,
   semanticflow:[0,.324,0,4.81,-.324,.649],
   meshbind:[0,1.923,0,4.86,.432,.144],
   'ssf-pan':[0,.439,0,4.8,.717,.511],
@@ -36,10 +35,10 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const focus=V(0,0,0),normal=V(0,0,0);
   let pose=[...overview],goal=[...overview],last=0,raf=0;
-  let visible=true,drag=null,inertia=0,stopped=staticFrame,sec=0,studyTime=0,progress=0;
+  let visible=true,drag=null,inertia=0,stopped=staticFrame,sec=0,studyTime=0;
   let width=0,height=0,selected='';
   let gazeX=0,gazeY=0,aimX=0,aimY=0;
-  let greet=-10,closeUp=false,magnification=0;
+  let greet=-10;
   function look(e) {
     if(e.pointerType==='touch'||drag||selected)return;
     const rect=canvas.getBoundingClientRect();
@@ -65,7 +64,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     const jump=stopped || reduced.matches;
     const elapsed=last?Math.max(0,(t-last)/1000):0;
     const dt=Math.min(.075,elapsed);
-    if(last && !force && !drag && dt<.033 && (playing||!jump)&&selected!=='embodied'){request();return}
+    if(last && !force && !drag && dt<.033 && (playing||!jump)){request();return}
     last=t;
     if(!drag && !jump && Math.abs(inertia)>.001){
       goal[4]+=inertia*dt;
@@ -77,21 +76,15 @@ export async function stage(host,update=()=>{},staticFrame=false) {
       pose[j]+=(goal[j]-pose[j])*k;
       if(Math.abs(goal[j]-pose[j])>.0004)changing=true;
     }
-    const touring=selected==='embodied';
     if(playing)sec+=elapsed;
-    else if(!jump&&!touring)studyTime+=elapsed;
+    else if(!jump)studyTime+=elapsed;
     const idle=selected||reduced.matches?0:Math.sin(sec*2*Math.PI/22)*.029;
     const since=sec-greet;
-    model.update(sec,touring?progress:null,studyTime);
-    const enlarged=Number(touring&&closeUp);
-    magnification+=(enlarged-magnification)*(jump?1:1-Math.exp(-8*dt));
-    if(Math.abs(magnification-enlarged)>.0003)changing=true;
-    const [x,y,z,heightAtRest,az,el]=pose;
-    const point=model.robot.position;
-    const span=T.MathUtils.lerp(heightAtRest,2.577,magnification);
+    model.update(sec,studyTime);
+    const [x,y,z,span,az,el]=pose;
     const vertical=span*Math.max(1,.81/camera.aspect);
     const dist=(vertical/2)/Math.tan(camera.fov*Math.PI/360);
-    focus.set(x,y,z).lerp(normal.set(point.x,.881,point.z),magnification);
+    focus.set(x,y,z);
     camera.position.set(Math.sin(az+idle)*Math.cos(el), Math.sin(el), Math.cos(az+idle)*Math.cos(el)).multiplyScalar(dist).add(focus);
     camera.lookAt(focus);
     camera.updateMatrixWorld();
@@ -132,7 +125,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
       update(projected,selected,width,height);
     }
     if(host.dataset.rendered!=='true')host.dataset.rendered='true';
-    if(playing||(!jump&&!touring)||changing||Math.abs(inertia)>.001&&!jump)request();
+    if(playing||(!jump)||changing||Math.abs(inertia)>.001&&!jump)request();
   }
   function request(){
     if(!visible || document.hidden || raf || staticFrame)return;
@@ -141,12 +134,9 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   function select(id=''){
     const from=selected;
     selected=stops[id]?id:'';
-    if(closeUp)setDetail(false);
-    if(!selected)magnification=0;
     model.select(selected);
-    const shared=(!from||from==='embodied')&&(!selected||selected==='embodied');
-    if(from!==selected)last=0;
-    if(from!==selected&&!shared){
+    if(from!==selected){
+      last=0;
       if(!staticFrame&&!stopped&&!reduced.matches)canvas.animate?.(
         [{opacity:.04},{opacity:1}],{duration:310,easing:'ease-out'});
       pose=[...(stops[selected] || overview)];
@@ -158,12 +148,6 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     goal[4]+=Math.round((pose[4]-goal[4])/tau)*tau;
     if(staticFrame||stopped||reduced.matches)draw(performance.now(),true);
     else request();
-  }
-  function setDetail(value){
-    closeUp=!!value;
-    host.dataset.detail=String(closeUp);
-    host.dispatchEvent(new CustomEvent('robot-view',{detail:closeUp}));
-    request();
   }
   function move(d){
     inertia=0;goal[4]+=d;request();
@@ -184,26 +168,11 @@ export async function stage(host,update=()=>{},staticFrame=false) {
     drag.x=e.clientX;drag.t=e.timeStamp;
     request();
   });
-  function robotHit(event){
-    const rect=canvas.getBoundingClientRect();
-    const pointer=new T.Vector2((event.clientX-rect.left)/width*2-1,1-(event.clientY-rect.top)/height*2);
-    const ray=new T.Raycaster();
-    ray.setFromCamera(pointer,camera);
-    const bounds=new T.Box3().setFromObject(model.robot,true).expandByScalar(.038);
-    if(!ray.ray.intersectsBox(bounds))return false;
-    // Ignore the broad box if the person is in front of the robot after rotation.
-    const hit=ray.intersectObjects([model.robot,model.head.parent],true)[0];
-    if(!hit)return true;
-    for(let node=hit.object;node;node=node.parent)if(node===model.robot)return true;
-    return false;
-  }
   function release(e) {
     if(!drag || e.pointerId!==drag.pointer)return;
     if(e.timeStamp-drag.t>90)inertia=0;
-    if(e.type==='pointerup' && (!selected||selected==='embodied') && Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5){
-      if(selected==='embodied')setDetail(!closeUp);
-      else if(robotHit(e))host.dispatchEvent(new CustomEvent('robot-tour'));
-      else greet=sec;
+    if(e.type==='pointerup' && !selected && Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5){
+      greet=sec;
       inertia=0;
     }
     drag=null;host.dataset.dragging='false';request();
@@ -211,7 +180,7 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   for(const event of ['lostpointercapture','pointerup','pointercancel'])canvas.addEventListener(event,release);
   canvas.addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-.35:.35)}
-    else if(e.key==='Enter'){e.preventDefault();if(selected==='embodied')setDetail(!closeUp);else greet=sec;request()}
+    else if(e.key==='Enter'){e.preventDefault();if(!selected)greet=sec;request()}
     else if(e.key==='Home'){e.preventDefault();select(selected)}
   });
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();visible=false;host.dataset.rendered='false'});
@@ -225,17 +194,12 @@ export async function stage(host,update=()=>{},staticFrame=false) {
   document.addEventListener('visibilitychange',resume);
   reduced.addEventListener('change',resume);
   resize();request();
-  function navigate(value){
-    progress=T.MathUtils.clamp(value,0,1);
-    if(selected!=='embodied')return;
-    if(staticFrame||reduced.matches||stopped)draw(performance.now(),true);
-    else request();
-  }
   const player={
-    select,move,navigate,setDetail,
+    select,move,
     pause(value){stopped=value;resume()},
+    patrolTime:()=>sec%22,
     resumePatrol(elapsed){
-      if(elapsed>0)sec=elapsed;
+      sec=elapsed;greet=-10;
       resume();
     },
     metrics:()=>renderer.info.render

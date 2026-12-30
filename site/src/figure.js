@@ -25,25 +25,16 @@ export async function researcher(source) {
   const clips=new Map(animations.map(a=>[a.name,a]));
   if(!robot||!head||!eyes.every(Boolean)||!['Navigation','Patrol','Wave','Idle'].every(k=>clips.has(k)))
     throw Error('Incomplete character and robot scene');
-  let action;
-  // A single time controls the person's gaze, both eyelids, the steering,
-  // the telescopic torso and the crossing. Scrubbing never starts a second clock.
-  function sample(name,time){
-    const clip=clips.get(name);
-    if(action?.getClip()!==clip){
-      action?.stop();
-      action=mixer.clipAction(clip).setLoop(LoopOnce,1);
-      action.clampWhenFinished=true;
-      action.paused=true;
-      action.play();
-    }
-    action.time=time;
+  // One clock keeps the gaze, eyelids, wheels and torso in sync.
+  const clip=clips.get('Patrol');
+  const action=mixer.clipAction(clip).setLoop(LoopOnce,1);
+  action.clampWhenFinished=true;
+  action.paused=true;
+  action.play();
+  function pose(sec){
+    action.time=sec%clip.duration;
     mixer.update(0);
     for(const eye of eyes)eye.visible=eye.morphTargetInfluences.some(w=>w>.00001);
-  }
-  function pose(sec,progress){
-    if(progress!==null)sample('Navigation',progress*clips.get('Navigation').duration);
-    else sample('Patrol',sec%clips.get('Patrol').duration);
   }
   const travel=clips.get('Navigation').tracks.find(t=>t.name==='Scout.position');
   return {scene,head,eyes,robot,pose,travel,sensor:find('sensor')};

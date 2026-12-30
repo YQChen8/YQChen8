@@ -1,4 +1,4 @@
-import {connectNavigation} from './controls.js';
+import {connectPatrol} from './controls.js';
 
 const root=document.documentElement;
 const one=(q,base=document)=>base.querySelector(q);
@@ -14,7 +14,7 @@ const ids=all('.tag').map(b=>b.dataset.choose);
 const viewer=one('#viewer'), notice=one('#notice');
 const canvas=one('.model canvas');
 const originalLabel={zh:canvas.dataset.zh,en:canvas.dataset.en};
-const tour=connectNavigation(hero,reduced);
+const patrol=connectPatrol(hero);
 let stage, current='', paused=false, timer;
 let theme=pref('theme');
 function tell(msg){
@@ -43,30 +43,23 @@ setLang(url.searchParams.get('lang') || pref('lang') || (root.hasAttribute('data
 setMode();
 
 function choose(id,focus=false){
-  const demo=id==='embodied';
-  if(!demo&&!ids.includes(id))id='';
-  if(current==='embodied'&&!demo&&location.hash==='#embodied'){
-    try{history.replaceState(history.state,'',location.href.split('#')[0])}catch{}
-  }
+  if(!ids.includes(id))id='';
   current=id;
   hero.dataset.focus=current;
   const title=one('[data-paper="'+id+'"] h2')?.textContent;
-  canvas.dataset.zh=demo?'轮式人形机器人和研究员的避障动画。回车切换近景，方向键旋转，Home 复位，Esc 返回。':title?title+' 三维原理示意。左右方向键旋转，Home 键复位。':originalLabel.zh;
-  canvas.dataset.en=demo?'A wheeled humanoid navigates beside the researcher. Enter toggles the close-up, arrow keys rotate, Home resets, Escape exits.':title?title+' illustration. Use arrow keys to rotate and Home to reset.':originalLabel.en;
+  canvas.dataset.zh=title?title+' 三维原理示意。左右方向键旋转，Home 键复位。':originalLabel.zh;
+  canvas.dataset.en=title?title+' illustration. Use arrow keys to rotate and Home to reset.':originalLabel.en;
   canvas.setAttribute('aria-label',canvas.dataset[cn()?'zh':'en']);
   for(const el of all('.plate'))el.hidden=el.dataset.plate!==current;
   one('.bio').hidden=!!current;
-  one('.tags').hidden=demo;
-  one('.model-control').hidden=demo;
-  one('.tour-launch').hidden=!!current;
-  hero.setAttribute('aria-labelledby',demo?'navigation-title':id?'study-'+id:'name');
+  hero.setAttribute('aria-labelledby',id?'study-'+id:'name');
   all('.close-up').forEach(el=>{el.hidden=el.dataset.paper!==current});
   all('[data-choose]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.choose===current)));
   if(!id)still();
-  tour.select(demo,paused);
+  patrol.select(!id);
   stage?.select(id);
   if(focus){
-    const target=one(demo?'.nav-story h2':current?'.close-up:not([hidden]) h2':'.bio h1');
+    const target=one(current?'.close-up:not([hidden]) h2':'.bio h1');
     target.tabIndex=-1;
     target.focus({preventScroll:true});
   }
@@ -79,20 +72,12 @@ all('.next,.previous').forEach(el=>el.onclick=e=>{
   choose(ids[(ids.indexOf(current)+ids.length+step)%ids.length],e.detail===0);
 });
 one('.reset').onclick=()=>choose('');
-function enterTour(focus){
-  if(location.hash!=='#embodied'){
-    try{history.pushState(null,'','#embodied')}catch{}
-  }
-  choose('embodied',focus);
-}
-one('.tour-launch').onclick=e=>enterTour(e.detail===0);
-model.addEventListener('robot-tour',()=>enterTour(false));
 function motionLabel(){
   const el=one('.motion');
   el.setAttribute('aria-label',paused?(cn()?'继续动画':'Resume motion'):(cn()?'暂停动画':'Pause motion'));
   el.setAttribute('aria-pressed',String(paused));
 }
-one('.motion').onclick=()=>{paused=!paused;stage?.pause(paused);tour.pauseHome(paused);motionLabel()};
+one('.motion').onclick=()=>{paused=!paused;stage?.pause(paused);patrol.pause(paused);motionLabel()};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && current && !viewer.open && !document.body.classList.contains('editing'))choose('',true);
 });
@@ -137,7 +122,7 @@ async function load3D(){
   // On fast connections the extra images are never requested.
   const waiting=setTimeout(()=>{
     hero.dataset.waiting='true';
-    tour.setRenderer(null);
+    patrol.setRenderer(null);
   },1350);
   try{
     if(!canvas.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'low-power'}))throw Error('Static illustrations');
@@ -146,13 +131,13 @@ async function load3D(){
     if(current)stage.select(current);
     if(paused)stage.pause(true);
     hero.dataset.interactive='true';
-    tour.setRenderer(stage);
+    patrol.setRenderer(stage);
   } catch {
     hero.dataset.interactive='false';
     model.dataset.rendered='false';
     canvas.tabIndex=-1;
     canvas.setAttribute('aria-hidden','true');
-    tour.setRenderer(null);
+    patrol.setRenderer(null);
   }finally{clearTimeout(waiting);delete hero.dataset.waiting}
 }
 load3D();
@@ -172,20 +157,14 @@ function reveal(hash){
   const restore=id==='benchmark'&&one('#meshbind').hidden;
   if(ids.includes(id)||restore)filter('all',false);
   if(restore)one('#benchmark').scrollIntoView({block:'start',behavior:'instant'});
-  if(id==='embodied'){
-    if(current!=='embodied')choose('embodied');
-  }else if(current==='embodied'||id==='top')choose('');
+  if((id==='embodied'||id==='top')&&current)choose('');
 }
 all('a[href^="#"]').forEach(a=>a.addEventListener('click',event=>{
-  if(a.hash!=='#embodied'){reveal(a.hash);return}
-  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-  event.preventDefault();
-  enterTour(event.detail===0);
-  if(hero.getBoundingClientRect().top< -5)hero.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+  if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)reveal(a.hash);
 }));
 window.addEventListener('hashchange',()=>reveal(location.hash));
 filter('all',false);
-choose(location.hash==='#embodied'?'embodied':'');
+choose('');
 for(const btn of all('[data-identifier]')){
   btn.onclick=async ()=>{
     const id=btn.dataset.identifier;
@@ -259,17 +238,13 @@ document.addEventListener('html:before-export',({detail:{clone}})=>{
   clone.querySelector('body').classList.remove('viewing');
   clone.querySelector('.player').classList.remove('started');
   clone.querySelector('.model').removeAttribute('data-rendered');
-  clone.querySelector('.model').removeAttribute('data-detail');
   clone.querySelector('.hero').removeAttribute('data-interactive');
   const section=clone.querySelector('.hero');
   section.dataset.focus='';
   section.setAttribute('aria-labelledby','name');
-  for(const item of section.querySelectorAll('.nav-story,.playback,.reel,.close-up,.plate,.detail-camera'))item.hidden=true;
-  for(const item of section.querySelectorAll('.fallback,.bio,.model-control,.tags,.tour-launch'))item.hidden=false;
+  for(const item of section.querySelectorAll('.reel,.close-up,.plate'))item.hidden=true;
+  for(const item of section.querySelectorAll('.fallback,.bio,.model-control,.tags'))item.hidden=false;
   for(const item of section.querySelectorAll('.reel img'))item.removeAttribute('src');
-  section.querySelector('.detail-camera').setAttribute('aria-pressed','false');
-  section.querySelector('.near').hidden=false;
-  section.querySelector('.wide').hidden=true;
   const display=section.querySelector('canvas');
   display.dataset.zh=originalLabel.zh;
   display.dataset.en=originalLabel.en;

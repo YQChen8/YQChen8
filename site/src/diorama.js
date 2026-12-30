@@ -71,17 +71,17 @@ export async function createModel(scene,source) {
   return {
     head:figure.head,eyes:figure.eyes,robot:figure.robot,lidar,
     select(id){
-      portrait.visible=!id||id==='embodied';
-      display.select(portrait.visible?'':id);
+      portrait.visible=!id;
+      display.select(id);
     },
-    update(sec,progress,studyTime){
+    update(sec,studyTime){
       if(!portrait.visible){display.update(studyTime);return}
-      figure.pose(sec,progress);
+      figure.pose(sec);
       shade.position.x=figure.robot.position.x;
       shade.position.z=figure.robot.position.z;
       shade.rotation.z=figure.robot.rotation.y;
       lidar.position.copy(base).add(figure.sensor.position).sub(rest);
-      const t=progress===null?sec%22:progress*11;
+      const t=sec%22;
       walk(t);
       scan(t);
     }
