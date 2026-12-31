@@ -23,7 +23,7 @@ mkdirSync(docs,{recursive:true});
 for(const p of papers){
   if(!/^([a-z0-9-]+)$/.test(p.id) || !p.repo.includes('/') || !p.ref)throw Error('Check '+p.id);
 }
-const css=transformSync(['style.css','responsive.css'].map(f=>asText(resolve(project,'src',f))).join('\n'),
+const css=transformSync(['style.css','responsive.css','reading.css'].map(f=>asText(resolve(project,'src',f))).join('\n'),
     {loader:'css',minify:true,target:'es2020'}).code;
 const inlineCss=css.replace(/assets\/fonts\/([-\w.]+\.woff2)/g,(_,file)=>asset('fonts/'+file));
 const js=buildSync({

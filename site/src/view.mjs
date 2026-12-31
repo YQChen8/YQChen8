@@ -1,4 +1,5 @@
 import { papers, industry, experience } from './papers.mjs';
+import {sketch,clearance,layers,frequency,landscape} from './illustrations.mjs';
 
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const pair=([zh,en],id='')=>[['zh-CN',zh],['en',en]].map(([code,text])=>
@@ -63,15 +64,16 @@ function detail(p,i) {
 }
 function cover(p,asset) {
   const label=p.abstract?tx('图形摘要','Graphical abstract'):'Fig. '+p.figure;
-  const size=p.abstract?' width="'+p.width+'" height="'+p.height+'"':'';
   return `<figure class="paper-figure${p.abstract?' graphical':''}">
     <button type="button" class="zoom-figure" data-source="${p.id}" aria-haspopup="dialog" data-zh="放大 ${p.name} 图示" data-en="Enlarge ${p.name} figure" aria-label="放大 ${p.name} 图示">
-      <img src="${asset(p.image)}" loading="lazy" decoding="async" alt="${escape(p.alt||p.caption[1])}"${size}>
+      <picture><img src="${asset(p.image)}" loading="lazy" decoding="async" alt="${escape(p.alt||p.caption[1])}" width="${p.width}" height="${p.height}"></picture>
       <span>${icon('zoom',16)}</span>
     </button>
     <figcaption>${link(article(p),label+' &nbsp;·&nbsp; '+pair(p.caption)+icon('open',13))}</figcaption>
   </figure>`;
 }
+// Keep hyphenated technical terms together while preserving the exact title.
+const titleText=title=>escape(title).replace(/[A-Za-z]+(?:-[A-Za-z]+)+/g,'<span>$&</span>');
 function paper(p,i,asset) {
   const cite=p.doi?'DOI '+p.doi:'arXiv '+p.ref;
   const resource={
@@ -82,9 +84,12 @@ function paper(p,i,asset) {
   const extra=resource?link('https://github.com/YQChen8/'+resource[0],tx(resource[1],resource[2])+icon('open',13)):'';
   return `<article id="${p.id}" data-index="${i}" data-category="${p.doi?'published':'preprint'}">
     <div class="publication">
-      <div class="metadata"><span>${num(i)}</span><strong>${p.venue}</strong> <span>${pair(p.role)}</span></div>
-      <h3>${link(uri(p),p.name+icon('open',21))}</h3>
-      <p class="title" lang="en">${p.title}</p>
+      <div class="paper-heading">
+        <div class="metadata"><span>${num(i)}</span><strong>${p.venue}</strong> <span>${pair(p.role)}</span></div>
+        <h3>${link(uri(p),p.name+icon('open',21))}</h3>
+        ${sketch(p.id)}
+      </div>
+      <p class="title" lang="en">${titleText(p.title)}</p>
       <p class="summary">${pair(p.summary,p.id+'-summary')}</p>
       <div class="pub-links">
         ${link(uri(p),icon('paper',16)+(p.doi?tx('出版页','Publisher'):'arXiv'))}
@@ -94,7 +99,7 @@ function paper(p,i,asset) {
       </div>
       <div class="paper-id">
         <span class="ref-info">${p.location}</span>
-        <button type="button" class="copy-id" data-identifier="${p.doi||'arXiv:'+p.ref}" title="${cite}">${icon('copy',14)}${tx(p.doi?'复制 DOI':'复制编号',p.doi?'Copy DOI':'Copy ID')}</button>
+        <button type="button" class="copy-id" data-identifier="${p.doi||'arXiv:'+p.ref}" title="${cite}">${icon('copy',14)}${icon('check',15)}${tx(p.doi?'复制 DOI':'复制编号',p.doi?'Copy DOI':'Copy ID')}</button>
       </div>
     </div>
     ${cover(p,asset)}
@@ -202,7 +207,6 @@ function benchmark(asset){
       <div class="overline">MESHBIND &nbsp; / &nbsp; SFB</div>
       <h4 class="bench-heading" id="bench-title">SUScape-Flow<br><em>Benchmark</em></h4>
       <p>${tx('非刚性目标只占测试集有效点的 0.45%。平均误差很容易掩盖手和脚的运动偏差。为此，我们分别统计刚性、半刚性和非刚性三组的端点误差。','Non-rigid objects account for just 0.45% of valid test points. To make errors on moving limbs visible, we report endpoint error separately for rigid, semi-rigid and non-rigid motion.','bench-description')}</p>
-      <dl>${[['1,059','段序列','sequences'],['41,196','帧','frames'],['2 Hz','采样频率','sampling rate']].map(([n,zh,en])=>`<div><dt>${n}</dt><dd>${tx(zh,en)}</dd></div>`).join('')}</dl>
       <div class="bench-links">${link('https://arxiv.org/html/2610.12895v1#S5',tx('评测协议','Protocol')+icon('open',15))}
         <button class="show-comparison" data-image="${asset('pedestrian-flow.jpg')}" type="button" aria-haspopup="dialog">${tx('运动对比图','Flow comparison')}${icon('zoom',15)}</button>
       </div>
@@ -214,6 +218,12 @@ function benchmark(asset){
       </div>
       <figcaption id="tour-caption">${tx('31 秒无声演示 · 排行榜、训练曲线和点云中的行人网格','31 s · Silent tour of the leaderboard, training curves and pedestrian meshes in LiDAR scans','bench-tour')}</figcaption>
     </figure>
+    <div class="bench-facts">
+      <dl>${[['1,059','段序列','sequences'],['41,196','帧','frames'],['2 Hz','采样频率','sampling rate']].map(([n,zh,en])=>`<div><dt>${n}</dt><dd>${tx(zh,en)}</dd></div>`).join('')}</dl>
+      <div class="proportion" role="img" data-zh="非刚性点占 0.45%，相当于每 2,000 个点约有 9 个。" data-en="0.45% non-rigid points, about 9 in every 2,000.">
+        <div><strong>0.45%</strong>${tx('非刚性点','non-rigid points')}</div>${frequency()}
+      </div>
+    </div>
   </section>`;
 }
 export function body(asset,portable) {
@@ -234,23 +244,33 @@ export function body(asset,portable) {
         <section id="papers" aria-labelledby="papers-title">
           <div class="section-head">
             <h2 id="papers-title">${tx('代表论文','Selected papers','papers-title')}</h2>
-            <div class="filters" role="group" aria-label="筛选论文" data-zh="筛选论文" data-en="Filter papers">
+            <div class="paper-controls">
+              <div class="filters" role="group" aria-label="筛选论文" data-zh="筛选论文" data-en="Filter papers">
+                <span class="selection" aria-hidden="true"></span>
               ${[['all','全部','All'],['published','已发表','Published'],['preprint','预印本','Preprint']].map(([k,z,e],i)=>`<button type="button" data-filter="${k}" aria-pressed="${i===0}">${tx(z,e)}</button>`).join('')}
+              </div>
+              ${button('reading-motion','暂停动画','Pause motion','pause+resume')}
+            </div>
+          </div>
+          <div class="index-slot">
+            <div class="paper-index" role="navigation" aria-label="论文目录" data-zh="论文目录" data-en="Paper index">
+              ${papers.map(p=>`<a href="#${p.id}" lang="en">${p.name}</a>`).join('')}
             </div>
           </div>
           ${papers.map((p,i)=>paper(p,i,asset)).join('\n')}
         </section>
         <div id="about">
           <section id="industry" class="experience-block" aria-labelledby="industry-title">
-            <h2 id="industry-title">${tx('产业经历','Industry','industry-title')}</h2>
+            <div class="chapter"><h2 id="industry-title">${tx('产业经历','Industry','industry-title')}</h2>${clearance()}</div>
             ${entries(industry)}
           </section>
           <section id="education" class="experience-block" aria-labelledby="about-title">
-            <h2 id="about-title">${tx('教育与实践','Education & projects','about-title')}</h2>
+            <div class="chapter"><h2 id="about-title">${tx('教育与实践','Education & projects','about-title')}</h2>${layers()}</div>
             ${entries(experience)}
           </section>
         </div>
       </main>
+      ${landscape()}
       <footer><span>Yinqi Chen &nbsp; · &nbsp; SUSTech</span>
         <div>${portable?button('edit','编辑文字','Edit text','pencil'):link('assets/NOTICE.txt',tx('鸣谢','Credits'))}
           ${link('https://github.com/YQChen8','GitHub'+icon('open',14))}
@@ -260,7 +280,15 @@ export function body(asset,portable) {
     </div>
     <dialog id="viewer" aria-labelledby="focus-caption">
       <div class="viewer-head"><span id="focus-caption"></span><button class="zoom-toggle" type="button" title="Zoom" aria-label="放大或缩小" data-en="Toggle zoom" data-zh="放大或缩小">${icon('zoom')}</button>${button('dismiss','关闭','Close','close')}</div>
-      <div class="image-box"><img alt=""></div><a class="view-source" target="_blank" rel="noopener noreferrer">${tx('查看论文原文','Open full text')} ${icon('open',15)}</a>
+      <div class="image-box" role="group" aria-labelledby="focus-caption"><img alt=""></div>
+      <div class="viewer-foot">
+        <div class="gallery">
+          ${button('figure-prev','上一幅图','Previous figure','left')}
+          <span class="figure-position" aria-live="polite"></span>
+          ${button('figure-next','下一幅图','Next figure','right')}
+        </div>
+        <a class="view-source" target="_blank" rel="noopener noreferrer">${tx('查看论文原文','Open full text')} ${icon('open',15)}</a>
+      </div>
     </dialog>
     <div id="notice" role="status"></div>`;
 }

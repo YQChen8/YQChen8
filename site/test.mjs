@@ -8,6 +8,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {blinkAt, poseLid} from './src/blink.mjs';
 import {papers} from './src/papers.mjs';
+import {stride} from './src/stride.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const docs = resolve(root, process.env.BUILD_PATH || '../docs');
@@ -21,7 +22,9 @@ test('Each publication has one section, a study, a figure, a paper and its code'
   for (const p of papers) {
     const article = articles.get(p.id);
     assert.ok(article, p.id);
-    assert.ok(article.includes(p.title));
+    const title=article.match(/<p class="title"[^>]*>(.*?)<\/p>/)[1];
+    assert.equal(title.replace(/<\/?span>/g,''),p.title);
+    assert.doesNotMatch(title.replace(/<span>.*?<\/span>/g,''),/[a-z]-[a-z]/i);
     assert.ok(article.includes('assets/' + p.image));
     assert.ok(article.includes('https://arxiv.org/pdf/' + p.ref));
     assert.ok(article.includes('https://github.com/' + p.repo + '"'));
@@ -249,4 +252,57 @@ test('Decorative motion reuses the paper anchors without extra canvases or contr
   const css=readFileSync(resolve(docs,'style.css'),'utf8');
   assert.match(css,/prefers-reduced-motion:\s*no-preference/);
   assert.match(css,/animation-play-state:paused/);
+});
+
+test('The floating paper index and original figures follow the publication order',()=>{
+  const index=html.match(/<div class="paper-index"[\s\S]*?<\/div>/)?.[0];
+  assert.deepEqual([...index.matchAll(/href="#([^"]+)"/g)].map(([,id])=>id),papers.map(p=>p.id));
+  const drawings=['returns-flow','walker','drive','rejoin'];
+  for(const [i,p] of papers.entries()){
+    const article=articles.get(p.id);
+    const figure=article.match(/<figure class="paper-figure[\s\S]*?<\/figure>/)[0];
+    assert.ok(figure.includes(`width="${p.width}" height="${p.height}"`));
+    assert.equal(figure.match(/<img /g).length,1);
+    assert.doesNotMatch(figure,/class="diagram"/);
+    assert.match(article,/<svg class="diagram" aria-hidden="true"/);
+    assert.ok(article.includes('class="'+drawings[i]+'"'));
+  }
+});
+
+test('The MeshBind illustration has a continuous, periodic walking cycle',()=>{
+  const poses=new Set();
+  for(let i=0;i<48;i++){
+    const t=i*Math.PI/24;
+    const path=stride(t);
+    assert.equal(path,stride(t+Math.PI*2));
+    assert.doesNotMatch(path,/NaN|undefined|Infinity/);
+    poses.add(path);
+  }
+  assert.equal(poses.size,48);
+  assert.equal((articles.get('meshbind').match(/class="walker/g)||[]).length,3);
+});
+
+test('The SFB diagram highlights exactly 0.45 percent of a normalized point grid',()=>{
+  const diagram=articles.get('meshbind').match(/<svg class="frequency"[\s\S]*?<\/svg>/)[0];
+  const [,w,h]=diagram.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number);
+  const [,dx,dy]=diagram.match(/id="point-grid" width="(\d+)" height="(\d+)"/).map(Number);
+  const centers=[...diagram.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="1.9"/g)];
+  assert.equal(new Set(centers.map(([,x,y])=>x+','+y)).size,9);
+  for(const [,x,y] of centers){
+    assert.ok(+x>0&&+x<w&&+y>0&&+y<h);
+    assert.equal(x%dx,dx/2);
+    assert.equal(y%dy,dy/2);
+  }
+  assert.equal(centers.length*100/((w/dx)*(h/dy)),.45);
+});
+
+test('The paper illustrations are optional and share one figure viewer',()=>{
+  assert.equal((html.match(/<dialog /g)||[]).length,1);
+  for(const cls of ['tool figure-next','tool figure-prev','zoom-toggle','tool reading-motion']){
+    assert.ok(html.includes(`class="${cls}"`),cls);
+  }
+  assert.match(html,/class="figure-position" aria-live="polite"/);
+  for(const cls of ['diagram passage','diagram layers','landscape']){
+    assert.ok(html.includes(`class="${cls}" aria-hidden="true"`));
+  }
 });

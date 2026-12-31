@@ -8,7 +8,7 @@ export const papers = [
     question:['哪些点属于同一辆车？','Which points move together?'],
     summary:['一辆车上的激光雷达点大多一起运动。我们用这种刚性约束学习物体边界，再用边界修正每个点的位移，让模型从无标注的点云中同时学会场景流估计和实例分割。',
       'Points on the same car tend to move together. We use this constraint to learn object boundaries, then use those boundaries to refine each point’s motion. Both tasks learn from unlabeled scans.'],
-    image:'semanticflow.png',figure:2,
+    image:'semanticflow.png',width:2100,height:1025,figure:2,
     caption:['从两帧点云到场景流和实例掩码','From paired scans to flow and instance masks'],
     ref:'2503.14837',version:1, doi:'10.1109/IROS61738.2026.11776641',
     repo:'YQChen8/SemanticFlow'
@@ -21,7 +21,7 @@ export const papers = [
     question:['行人摆动的手臂去了哪里？','Where does a swinging arm go?'],
     summary:['一个刚体框很难描述行走时方向不同的手和脚。我们把激光雷达点绑定到人体网格的三角面上，利用相邻帧的网格形变恢复每个点的位移。',
       'A single box misses how hands and feet swing in different directions. MeshBind attaches each LiDAR return to a triangle on a body mesh and follows that triangle as the person moves.'],
-    image:'meshbind-pipeline.jpg',figure:2,
+    image:'meshbind-pipeline.jpg',width:2400,height:1117,figure:2,
     caption:['点与人体网格的绑定和跨帧恢复','Binding LiDAR points to a moving mesh'],
     ref:'2610.12895',version:1, repo:'YQChen8/MeshBind'
   },

@@ -1,4 +1,6 @@
 import {connectPatrol} from './controls.js';
+import {connectReader} from './reading.js';
+import {connectGallery} from './gallery.js';
 
 const root=document.documentElement;
 const one=(q,base=document)=>base.querySelector(q);
@@ -15,7 +17,7 @@ const viewer=one('#viewer'), notice=one('#notice');
 const canvas=one('.model canvas');
 const originalLabel={zh:canvas.dataset.zh,en:canvas.dataset.en};
 const patrol=connectPatrol(hero);
-let stage, current='', paused=false, timer;
+let stage, reader, current='', paused=false, timer;
 let theme=pref('theme');
 function tell(msg){
   notice.textContent=msg;clearTimeout(timer);
@@ -74,11 +76,15 @@ all('.next,.previous').forEach(el=>el.onclick=e=>{
 one('.reset').onclick=()=>choose('');
 function motionLabel(){
   root.toggleAttribute('data-paused',paused);
-  const el=one('.motion');
-  el.setAttribute('aria-label',paused?(cn()?'继续动画':'Resume motion'):(cn()?'暂停动画':'Pause motion'));
-  el.setAttribute('aria-pressed',String(paused));
+  for(const el of all('.motion,.reading-motion')){
+    el.setAttribute('aria-label',paused?(cn()?'继续动画':'Resume motion'):(cn()?'暂停动画':'Pause motion'));
+    el.setAttribute('aria-pressed',String(paused));
+  }
+  reader?.sync();
 }
-one('.motion').onclick=()=>{paused=!paused;stage?.pause(paused);patrol.pause(paused);motionLabel()};
+for(const button of all('.motion,.reading-motion')){
+  button.onclick=()=>{paused=!paused;stage?.pause(paused);patrol.pause(paused);motionLabel()};
+}
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && current && !viewer.open && !document.body.classList.contains('editing'))choose('',true);
 });
@@ -157,19 +163,8 @@ new IntersectionObserver(([entry])=>{
 document.addEventListener('visibilitychange',syncDecoration);
 viewer.addEventListener('close',syncDecoration);
 
-// Leave content visible even if scripting is blocked or a reader lands on a
-// paper directly. Only animate the first arrival of an item while scrolling.
-const arrival=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries){
-    if(!isIntersecting)continue;
-    arrival.unobserve(target);
-    if(paused||reduced.matches||document.hidden||target.closest(':target:not(body)'))continue;
-    target.animate?.([{opacity:.55,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{
-      duration:480,easing:'cubic-bezier(.21,.72,.18,1)'
-    });
-  }
-},{threshold:.06});
-all('.publication, .paper-figure, .benchmark, #about li').forEach(el=>arrival.observe(el));
+reader=connectReader(reduced);
+connectGallery(viewer,reduced,syncDecoration);
 
 function filter(flag,announce=true) {
   const articles=all('#papers article');
@@ -177,13 +172,14 @@ function filter(flag,announce=true) {
   for(const a of articles)a.hidden=flag!=='all'&&a.dataset.category!==flag;
   if(one('#meshbind').hidden)one('#benchmark video').pause();
   const n=articles.filter(a=>!a.hidden).length;
+  reader.changed(announce);
   if(announce)tell(cn()?`显示 ${n} 篇论文`:`${n} ${n===1?'paper':'papers'} shown`);
 }
 all('[data-filter]').forEach(b=>b.onclick=()=>filter(b.dataset.filter));
 function reveal(hash){
   const id=hash.replace(/^#/,'');
   const restore=id==='benchmark'&&one('#meshbind').hidden;
-  if(ids.includes(id)||restore)filter('all',false);
+  if(restore||(ids.includes(id)&&document.getElementById(id).hidden))filter('all',false);
   if(restore)one('#benchmark').scrollIntoView({block:'start',behavior:'instant'});
   if((id==='embodied'||id==='top')&&current)choose('');
 }
@@ -204,54 +200,49 @@ for(const btn of all('[data-identifier]')){
       try{ok=document.execCommand('copy')}catch{}
       tmp.remove();btn.focus({preventScroll:true});
     }
+    if(ok){
+      btn.classList.add('copied');
+      setTimeout(()=>btn.classList.remove('copied'),1750);
+    }
     tell(ok?(cn()?'已复制 '+id:'Copied '+id):id);
   };
 }
-function showFigure(src,caption,href) {
-  const img=one('.image-box img');
-  img.src=src;img.alt=caption;one('#focus-caption').textContent=caption;
-  one('.view-source').href=href;
-  viewer.classList.remove('expanded');
-  viewer.showModal();syncDecoration();
-  document.body.classList.add('viewing');
-  one('.dismiss').focus();
-}
-for(const btn of all('.zoom-figure')){
-  btn.onclick=()=>{
-    const fig=btn.closest('figure'),name=one('h3',fig.closest('article')).textContent;
-    const src=one('img',fig).src;
-    const label=fig.classList.contains('graphical')?(cn()?'图形摘要':'Graphical abstract'):one('figcaption a',fig).innerText;
-    showFigure(src,name+' · '+label,one('figcaption a',fig).href);
-  };
-}
-one('.show-comparison').onclick=()=>showFigure(one('.show-comparison').dataset.image,
-  cn()?'MeshBind 图 6 · 刚体框与人体网格的运动对比':'MeshBind Fig. 6 · Rigid boxes and mesh-based motion','https://arxiv.org/html/2610.12895v1#S5');
-one('.dismiss').onclick=()=>viewer.close();
-viewer.addEventListener('close',()=>{document.body.classList.remove('viewing');one('.image-box img').removeAttribute('src')});
-viewer.addEventListener('click',e=>{
-  if(e.target!==viewer)return;
-  const r=viewer.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close();
-});
-function zoom(){viewer.classList.toggle('expanded')}
-one('.zoom-toggle').onclick=zoom;
-one('.image-box img').onclick=zoom;
-
 const player=one('.player'),video=one('video');
-one('.watch').onclick=async ()=>{
-  try{await video.play()}catch{player.classList.add('started');video.focus()}
+function started(playing){
+  // Before the first play, show a single control on the unshaded poster.
+  video.controls=playing;
+  player.classList.toggle('started',playing);
+}
+started(false);
+one('.watch').onclick=async e=>{
+  const keyboard=e.detail===0;
+  started(true);
+  try{await video.play();if(keyboard)video.focus({preventScroll:true})}
+  catch{video.focus({preventScroll:true})}
 };
-video.addEventListener('play',()=>player.classList.add('started'));
-video.addEventListener('ended',()=>player.classList.remove('started'));
+video.addEventListener('play',()=>started(true));
+video.addEventListener('ended',()=>started(false));
 one('.edit')?.addEventListener('click',()=>window.HtmlTools?.setActive(!window.HtmlTools.active));
 document.addEventListener('html:before-export',({detail:{clone}})=>{
   const page=clone.querySelector('html')||clone;
   page.removeAttribute('data-idle');
   page.removeAttribute('data-paused');
+  for(const el of clone.querySelectorAll('.playing,.reached,.current,.copied,.docked,.ready')){
+    el.classList.remove('playing','reached','current','copied','docked','ready');
+  }
+  for(const el of clone.querySelectorAll('#papers article,.paper-index a')){
+    el.hidden=false;el.removeAttribute('aria-current');el.style.removeProperty('--read');
+  }
+  for(const el of clone.querySelectorAll('[data-filter]'))el.setAttribute('aria-pressed',String(el.dataset.filter==='all'));
+  clone.querySelector('.filters').removeAttribute('style');
   clone.querySelector('#viewer').removeAttribute('open');
+  clone.querySelector('#viewer').classList.remove('expanded');
   clone.querySelector('#viewer img').removeAttribute('src');
+  clone.querySelector('.image-box').removeAttribute('tabindex');
+  clone.querySelector('.zoom-toggle').setAttribute('aria-pressed','false');
   clone.querySelector('body').classList.remove('viewing');
   clone.querySelector('.player').classList.remove('started');
+  clone.querySelector('video').controls=true;
   clone.querySelector('.model').removeAttribute('data-rendered');
   clone.querySelector('.hero').removeAttribute('data-interactive');
   const section=clone.querySelector('.hero');
