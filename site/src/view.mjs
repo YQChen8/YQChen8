@@ -33,7 +33,7 @@ export function logo(n=32) {
   for(let y=0;y<5;y++)for(let x=0;x<5;x++){
     if((x===0||x===4)&&(y===0||y===4))continue;
     const active=x+y===4;
-    dots+=`<circle cx="${4.5+x*6.8}" cy="${4.5+y*6.8}" r="${active?2.95:1.9}" fill="${active?'#d85827':'#087568'}" opacity="${active?1:.49+.11*((x*3+y)%5)}"/>`;
+    dots+=`<circle cx="${4.5+x*6.8}" cy="${4.5+y*6.8}" r="${active?2.95:1.9}"${n===30?` style="--phase:${((x+y-4)*18-330)/100}s"`:''} fill="${active?'#d85827':'#087568'}" opacity="${active?1:.49+.11*((x*3+y)%5)}"/>`;
   }
   return `<svg aria-hidden="true" width="${n}" height="${n}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">${dots}</svg>`;
 }
@@ -109,6 +109,55 @@ function entries(items) {
   </li>`).join('')}</ol>`;
 }
 
+// A section through a set of range returns. The moving highlight reuses
+// the paths so the brighter samples stay on the same surface.
+function scanGuide(){
+  const rows=Array.from({length:15},(_,i)=>{
+    const u=i/14, y=261+Math.round(130*u);
+    const peak=200+Math.round(176*u),dip=390+Math.round(32*u);
+    return `M-9 ${y} C66 ${y-48} 76 ${peak-7} 170 ${y+2} S370 ${dip+30} 460 ${dip-53} S566 ${peak-32} 670 ${y+29}`;
+  }).join(' ');
+  return `<div class="guide" aria-hidden="true">
+    <svg class="returns" viewBox="0 0 660 540" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="falloff">
+          <stop stop-color="white" stop-opacity="0"/>
+          <stop offset=".18" stop-color="white"/>
+          <stop offset=".82" stop-color="white"/>
+          <stop offset="1" stop-color="white" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="pulse">
+          <stop stop-color="currentColor" stop-opacity="0"/>
+          <stop offset=".76" stop-color="currentColor"/>
+          <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="samples" maskUnits="userSpaceOnUse" x="0" y="0" width="660" height="540">
+          <path d="${rows}" fill="none" stroke="url(#falloff)" stroke-width="2.3" stroke-linecap="round" stroke-dasharray=".1 8"/>
+        </mask>
+      </defs>
+      <g mask="url(#samples)">
+        <rect width="660" height="540" fill="currentColor" opacity=".19"/>
+        <rect class="sweep" width="185" height="540" fill="url(#pulse)"/>
+      </g>
+    </svg>
+    <svg class="dial" viewBox="-270 -270 540 540" fill="none" stroke="currentColor">
+      <circle r="224" stroke-width="1.9" stroke-linecap="round" stroke-dasharray=".1 7.23" opacity=".34"/>
+      <circle r="228" stroke-width="6" pathLength="48" stroke-dasharray=".036 .964" opacity=".39"/>
+      <g class="orbit">
+        <circle r="236" pathLength="360" stroke-dasharray="38 322" stroke-width="1.5" opacity=".73"/>
+        <g transform="rotate(38) translate(236 0)">
+          <circle r="9" fill="currentColor" stroke="none" opacity=".13"/>
+          <circle r="4" fill="var(--paper)" stroke-width="2.7"/>
+        </g>
+        <g transform="rotate(180)" stroke="var(--hot)">
+          <circle r="236" pathLength="360" stroke-dasharray="18 342" stroke-width="1.6"/>
+          <circle transform="rotate(18)" cx="236" r="4" fill="var(--hot)"/>
+        </g>
+      </g>
+    </svg>
+  </div>`;
+}
+
 function introduction(asset){
   return `<section class="hero" aria-labelledby="name" id="intro">
     <div class="copy">
@@ -125,7 +174,7 @@ function introduction(asset){
     </div>
     <div class="specimen" id="embodied">
       <div class="object">
-        <div class="guide" aria-hidden="true"><div></div></div>
+        ${scanGuide()}
         <div class="model">
           <img class="fallback plate" data-plate="" src="${asset('model.png')}" width="1300" height="1220" alt="${escape('Yinqi Chen holding a LiDAR sensor, with a miniature wheeled robot and car beside him')}">
           ${papers.map(p=>`<img class="plate" data-plate="${p.id}" src="${asset(p.id+'-study.webp')}" alt="${p.name} · synthetic 3D illustration" width="1300" height="1220" loading="lazy" hidden>`).join('')}
@@ -134,7 +183,7 @@ function introduction(asset){
           </div>
           <canvas data-model="${asset('researcher.glb')}" tabindex="0" role="img" aria-label="可旋转的研究员模型" data-zh="研究员和轮式人形机器人。自动演示避障。拖动或用方向键旋转，轻点或按回车打招呼，Home 复位。" data-en="Researcher with a wheeled humanoid. The robot navigates automatically. Drag or use arrow keys to rotate, tap or press Enter to say hello and Home to reset."></canvas>
         </div>
-        <svg class="leaders" aria-hidden="true" width="100%" height="100%">${papers.map(p=>`<g data-leader="${p.id}"><path/><circle r="4.4"/></g>`).join('')}</svg>
+        <svg class="leaders" aria-hidden="true" width="100%" height="100%">${papers.map(p=>`<g data-leader="${p.id}"><path/><path class="signal" pathLength="1"/><circle r="4.4"/></g>`).join('')}</svg>
         <div class="tags">${papers.map((p,i)=>`<button type="button" class="tag tag-${p.id}" data-choose="${p.id}" aria-pressed="false"><span>${num(i)}</span>${p.name}</button>`).join('')}</div>
       </div>
       <div class="model-control">

@@ -73,6 +73,7 @@ all('.next,.previous').forEach(el=>el.onclick=e=>{
 });
 one('.reset').onclick=()=>choose('');
 function motionLabel(){
+  root.toggleAttribute('data-paused',paused);
   const el=one('.motion');
   el.setAttribute('aria-label',paused?(cn()?'继续动画':'Resume motion'):(cn()?'暂停动画':'Pause motion'));
   el.setAttribute('aria-pressed',String(paused));
@@ -84,7 +85,7 @@ document.addEventListener('keydown',e=>{
 
 const tagNodes=all('.tag').map(btn=>{
   const group=one('[data-leader="'+btn.dataset.choose+'"]');
-  return {btn,id:btn.dataset.choose,dot:one('circle',group),path:one('path',group)};
+  return {btn,id:btn.dataset.choose,dot:one('circle',group),path:one('path',group),signal:one('.signal',group)};
 });
 let tagBounds=[];
 function layoutLeaders(){
@@ -96,14 +97,15 @@ function layoutLeaders(){
 }
 function project(points,selected){
   if(selected)return;
-  tagNodes.forEach(({id,dot,path},i)=>{
+  tagNodes.forEach(({id,dot,path,signal},i)=>{
     const [x,y]=points[id].map(Math.round);
     const start=tagBounds[i];
     const gap=Math.max(2,Math.min(23,Math.abs(start.x-x)*.32));
     const elbow=start.right?start.x-gap:start.x+gap;
     const d=`M${start.x} ${start.y} L${elbow} ${start.y} L${x} ${y}`;
     if(path.getAttribute('d')!==d){
-      path.setAttribute('d',d);dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+      path.setAttribute('d',d);signal.setAttribute('d',d);
+      dot.setAttribute('cx',x);dot.setAttribute('cy',y);
     }
   });
 }
@@ -142,6 +144,32 @@ async function load3D(){
 }
 load3D();
 
+// Keep the decorative sweep and pulses in step with the patrol controls,
+// including while WebGL is loading or the rendered fallback is playing.
+let onscreen=true;
+function syncDecoration(){
+  root.toggleAttribute('data-idle',!onscreen||document.hidden||viewer.open);
+}
+new IntersectionObserver(([entry])=>{
+  onscreen=entry.isIntersecting;
+  syncDecoration();
+}).observe(hero);
+document.addEventListener('visibilitychange',syncDecoration);
+viewer.addEventListener('close',syncDecoration);
+
+// Leave content visible even if scripting is blocked or a reader lands on a
+// paper directly. Only animate the first arrival of an item while scrolling.
+const arrival=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(!isIntersecting)continue;
+    arrival.unobserve(target);
+    if(paused||reduced.matches||document.hidden||target.closest(':target:not(body)'))continue;
+    target.animate?.([{opacity:.55,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{
+      duration:480,easing:'cubic-bezier(.21,.72,.18,1)'
+    });
+  }
+},{threshold:.06});
+all('.publication, .paper-figure, .benchmark, #about li').forEach(el=>arrival.observe(el));
 
 function filter(flag,announce=true) {
   const articles=all('#papers article');
@@ -184,7 +212,7 @@ function showFigure(src,caption,href) {
   img.src=src;img.alt=caption;one('#focus-caption').textContent=caption;
   one('.view-source').href=href;
   viewer.classList.remove('expanded');
-  viewer.showModal();
+  viewer.showModal();syncDecoration();
   document.body.classList.add('viewing');
   one('.dismiss').focus();
 }
@@ -217,6 +245,9 @@ video.addEventListener('play',()=>player.classList.add('started'));
 video.addEventListener('ended',()=>player.classList.remove('started'));
 one('.edit')?.addEventListener('click',()=>window.HtmlTools?.setActive(!window.HtmlTools.active));
 document.addEventListener('html:before-export',({detail:{clone}})=>{
+  const page=clone.querySelector('html')||clone;
+  page.removeAttribute('data-idle');
+  page.removeAttribute('data-paused');
   clone.querySelector('#viewer').removeAttribute('open');
   clone.querySelector('#viewer img').removeAttribute('src');
   clone.querySelector('body').classList.remove('viewing');

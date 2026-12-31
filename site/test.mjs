@@ -234,3 +234,19 @@ test('Keep the selected industry and education entries below the papers in both 
   const ids=[...html.matchAll(/data-edit-id="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size, ids.length);
 });
+
+test('Decorative motion reuses the paper anchors without extra canvases or controls',()=>{
+  const guide=html.match(/<div class="guide"[^>]*>[\s\S]*?<\/div>/)?.[0];
+  assert.match(guide,/aria-hidden="true"/);
+  assert.match(guide,/mask="url\(#samples\)"/);
+  assert.match(guide,/class="orbit"/);
+  const lines=[...html.matchAll(/<g data-leader="([^"]+)">([\s\S]*?)<\/g>/g)];
+  assert.deepEqual(lines.map(([,id])=>id),papers.map(p=>p.id));
+  for(const [,,group] of lines){
+    assert.equal((group.match(/<path/g)||[]).length,2);
+    assert.match(group,/class="signal" pathLength="1"/);
+  }
+  const css=readFileSync(resolve(docs,'style.css'),'utf8');
+  assert.match(css,/prefers-reduced-motion:\s*no-preference/);
+  assert.match(css,/animation-play-state:paused/);
+});

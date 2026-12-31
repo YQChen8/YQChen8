@@ -7,7 +7,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/patrol-mobile.webp">
   <source media="(max-width: 600px)" srcset="./assets/patrol-light-mobile.webp">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/patrol.webp">
-  <img src="./assets/patrol-light.webp" width="100%" alt="Yinqi Chen and a wheeled humanoid on a miniature obstacle course. Open the interactive research profile.">
+  <img src="./assets/patrol-light.webp" width="100%" alt="Yinqi Chen and a wheeled humanoid navigate a miniature obstacle course beside a LiDAR street scene. Open the interactive profile.">
 </picture></a>
 </p>
 
@@ -18,14 +18,24 @@ I’m **Yinqi Chen**, a PhD student in [Computer Science at SUSTech](https://cse
 ## Selected papers and preprints
 
 <p>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=en#semanticflow"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/semanticflow.png"><img align="left" width="14%" src="./assets/semanticflow-light.png" alt="SemanticFlow"></picture></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#semanticflow"><picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./assets/semanticflow.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/semanticflow-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/semanticflow.webp">
+    <img align="left" width="14%" src="./assets/semanticflow-light.webp" alt="SemanticFlow">
+  </picture></a>
   <strong>SemanticFlow</strong> &ensp; <sub>IROS&nbsp;2026 &nbsp;·&nbsp; First author</sub><br>
   <a href="https://doi.org/10.1109/IROS61738.2026.11776641">Paper</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2503.14837">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/SemanticFlow">Code</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/SemanticFlow/releases/tag/av2-v2-e17">AV2 weights</a><br>
   We learn point motion and instance masks from unlabeled LiDAR scans.<br clear="left">
 </p>
 
 <p>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=en#meshbind"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/meshbind.png"><img align="left" width="14%" src="./assets/meshbind-light.png" alt="MeshBind"></picture></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=en#meshbind"><picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./assets/meshbind.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/meshbind-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/meshbind.webp">
+    <img align="left" width="14%" src="./assets/meshbind-light.webp" alt="MeshBind">
+  </picture></a>
   <strong>MeshBind</strong> &ensp; <sub>arXiv&nbsp;2026 &nbsp;·&nbsp; First author</sub><br>
   <a href="https://arxiv.org/abs/2610.12895">Preprint</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2610.12895">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind">Code</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/SF-Studio">SF-Studio editor</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind/blob/main/LICENSE">License</a><br>
   We use body meshes to label the motion of a pedestrian’s arms and legs.<br clear="left">

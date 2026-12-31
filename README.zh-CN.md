@@ -7,7 +7,7 @@
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="./assets/patrol-mobile.webp">
   <source media="(max-width: 600px)" srcset="./assets/patrol-light-mobile.webp">
   <source media="(prefers-color-scheme: dark)" srcset="./assets/patrol.webp">
-  <img src="./assets/patrol-light.webp" width="100%" alt="陈胤淇与轮式人形机器人一起演示避障。打开三维学术主页。">
+  <img src="./assets/patrol-light.webp" width="100%" alt="陈胤淇与轮式人形机器人一起演示避障，街道点云中可见车辆轨迹。打开三维学术主页。">
 </picture></a>
 </p>
 
@@ -18,14 +18,24 @@
 ## 代表论文与预印本
 
 <p>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#semanticflow"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/semanticflow.png"><img align="left" width="14%" src="./assets/semanticflow-light.png" alt="SemanticFlow"></picture></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#semanticflow"><picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./assets/semanticflow.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/semanticflow-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/semanticflow.webp">
+    <img align="left" width="14%" src="./assets/semanticflow-light.webp" alt="SemanticFlow">
+  </picture></a>
   <strong>SemanticFlow</strong> &ensp; <sub>IROS&nbsp;2026 &nbsp;·&nbsp; 第一作者</sub><br>
   <a href="https://doi.org/10.1109/IROS61738.2026.11776641">论文</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2503.14837">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/SemanticFlow">代码</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/SemanticFlow/releases/tag/av2-v2-e17">AV2 推理权重</a><br>
   从无标注点云中联合学习逐点运动和实例分割。<br clear="left">
 </p>
 
 <p>
-  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#meshbind"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/meshbind.png"><img align="left" width="14%" src="./assets/meshbind-light.png" alt="MeshBind"></picture></a>
+  <a href="https://yqchen8.github.io/YQChen8/?lang=zh-CN#meshbind"><picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="./assets/meshbind.png">
+    <source media="(prefers-reduced-motion: reduce)" srcset="./assets/meshbind-light.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/meshbind.webp">
+    <img align="left" width="14%" src="./assets/meshbind-light.webp" alt="MeshBind">
+  </picture></a>
   <strong>MeshBind</strong> &ensp; <sub>arXiv&nbsp;2026 &nbsp;·&nbsp; 第一作者</sub><br>
   <a href="https://arxiv.org/abs/2610.12895">预印本</a> &nbsp;·&nbsp; <a href="https://arxiv.org/pdf/2610.12895">PDF</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind">代码</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/SF-Studio/blob/main/README.zh-CN.md">SF-Studio 标注工具</a> &nbsp;·&nbsp; <a href="https://github.com/YQChen8/MeshBind/blob/main/LICENSE">许可条款</a><br>
   将激光雷达点绑定到人体网格，自动标注行人摆臂、迈步时的逐点运动。<br clear="left">
